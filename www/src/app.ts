@@ -12,7 +12,7 @@ const SERVER_ERROR_MESSAGE = "Something went wrong. Please try again.";
 const NOT_FOUND_MESSAGE = "This address doesn't exist.";
 const HTML_SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; style-src 'self'; script-src 'self'; connect-src 'self' https://api4.ipify.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com https://cdn.modrinth.com; style-src 'self'; script-src 'self'; connect-src 'self' https://api4.ipify.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
@@ -35,8 +35,8 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
 
   app.use("/api/*", async (c, next) => {
     await next();
-    // Player head images are immutable per username and cached by browsers/CDN.
-    if (c.req.path.startsWith("/api/avatar/")) return;
+    // Player head images and the server status badge set their own cache headers.
+    if (c.req.path.startsWith("/api/avatar/") || c.req.path === "/api/status.svg") return;
     c.header("Cache-Control", "no-store");
   });
 

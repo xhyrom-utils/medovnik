@@ -15,6 +15,7 @@
     "db:migrate:local": "wrangler d1 migrations apply medovnik-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply medovnik-db --remote",
     "art": "bun scripts/generate-art.mjs",
+    "mods:generate": "bun scripts/generate-mods.mjs",
     "dev:session": "bun scripts/dev-session.mjs"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20261223.1",
+    "fflate": "^0.8.4",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "4.177.0"

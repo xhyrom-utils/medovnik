@@ -218,6 +218,87 @@ describe("GET /api/players", () => {
   });
 });
 
+describe("GET /api/status.svg", () => {
+  it("renders an online pixel badge with player counts and a public cache header", async () => {
+    const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, env);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    const svg = await res.text();
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("MEDOVNÍK");
+    expect(svg).toContain("ONLINE");
+    expect(svg).toContain("2 / 20");
+    expect(svg).not.toContain("Steve");
+    expect(svg).not.toContain("Creeper");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders OFFLINE when the server is offline", async () => {
+    const app = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined)),
+    });
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, env);
+
+    expect(res.status).toBe(200);
+    const svg = await res.text();
+    expect(svg).toContain("OFFLINE");
+    expect(svg).not.toContain("ONLINE");
+  });
+
+  it("degrades to OFFLINE when the status API fails or returns bad JSON", async () => {
+    const throwing = makeApp({
+      fetch: vi.fn<typeof fetch>(async () => {
+        throw new Error("network down");
+      }),
+    });
+    const failed = await throwing.request(`${BASE}/api/status.svg`, {}, env);
+    expect(failed.status).toBe(200);
+    expect(await failed.text()).toContain("OFFLINE");
+
+    const badPayload = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("not json", { status: 200 }) : undefined)),
+    });
+    const malformed = await badPayload.request(`${BASE}/api/status.svg`, {}, env);
+    expect(malformed.status).toBe(200);
+    expect(await malformed.text()).toContain("OFFLINE");
+  });
+
+  it("renders 0 / 0 when player counts are missing from the status payload", async () => {
+    const app = makeApp({
+      fetch: upstreamFetch((url) =>
+        url === STATUS_URL ? jsonResponse(onlineStatus({ players: { list: [] } })) : undefined,
+      ),
+    });
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, env);
+
+    expect(res.status).toBe(200);
+    const svg = await res.text();
+    expect(svg).toContain("ONLINE · 0 / 0");
+    expect(svg).not.toContain("NaN");
+    expect(svg).toContain("</svg>");
+  });
+
+  it("renders OFFLINE without fetching when no server address is configured", async () => {
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+    const noServer = { ...env, MC_SERVER_ADDRESS: "" } as Env;
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, noServer);
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("OFFLINE");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/avatar/:mcName", () => {
   const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const AVATAR_URL = "https://mc-heads.net/avatar/Notch/64";

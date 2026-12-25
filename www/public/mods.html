@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mods — Medovník</title>
+<meta name="description" content="Download the Medovník modpack for Minecraft 1.21.1 and browse every mod included on the server.">
+<link rel="icon" href="/assets/art/logo-heart.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/mods.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="container">
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="/" aria-label="Medovník – home">
+      <img class="brand__mark pix" src="/assets/art/logo-heart.svg" width="44" height="40" alt="" aria-hidden="true">
+      <span class="brand__name">Medovník</span>
+    </a>
+    <div class="nav__right">
+      <a class="nav__link" href="/">Home</a>
+      <a class="nav__link" href="#mods">Mods</a>
+      <a class="btn btn--small" href="/auth/login">Sign in</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="mods-hero" aria-labelledby="mods-title">
+    <div class="mods-hero__bg" aria-hidden="true"></div>
+    <div class="container mods-hero__inner">
+      <div class="mods-hero__copy">
+        <p class="eyebrow">Modpack</p>
+        <h1 class="mods-hero__title" id="mods-title">Everything we <span>run on the server.</span></h1>
+        <p class="mods-hero__lead">One Fabric 1.21.1 pack with all the mods we play with, ready in a couple of clicks. It also includes the optional Medovník Auth client screen.</p>
+        <div class="mods-hero__actions">
+          <a class="btn" id="pack-download" href="/downloads/medovnik-1.0.0.mrpack" download="Medovník 1.0.0.mrpack">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v6h3L8 12 4 7h3V1zM2 13h12v2H2v-2z"/></svg>
+            <span>Download .mrpack</span>
+          </a>
+          <a class="text-link" href="#install">How to install
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h3v2h2v2h2V6h2V4h3v3h-2v2h-2v2H8v2H6v-2H4V9H2V7H2z"/></svg>
+          </a>
+        </div>
+        <ul class="pack-facts" aria-label="Modpack details">
+          <li><span>Version</span><strong id="fact-version">1.0.0</strong></li>
+          <li><span>Minecraft</span><strong id="fact-mc">1.21.1</strong></li>
+          <li><span>Fabric loader</span><strong id="fact-loader">0.20.1</strong></li>
+          <li><span>Mods</span><strong id="fact-mods">126</strong></li>
+        </ul>
+      </div>
+
+      <div class="mods-hero__visual" aria-hidden="true">
+        <div class="pack-card">
+          <span class="spark spark--a"></span>
+          <span class="spark spark--b"></span>
+          <span class="spark spark--c"></span>
+          <div class="pack-card__top">
+            <img class="pack-card__heart pix" src="/assets/art/logo-heart.svg" width="88" height="80" alt="">
+            <span class="pack-card__ext">.mrpack</span>
+          </div>
+          <p class="pack-card__name" id="pack-card-name">Medovník 1.0.0</p>
+          <p class="pack-card__file" id="pack-card-file">Medovník 1.0.0.mrpack</p>
+          <ul class="pack-card__meta">
+            <li><span>Minecraft</span><strong id="card-mc">1.21.1</strong></li>
+            <li><span>Loader</span><strong id="card-loader">Fabric 0.20.1</strong></li>
+            <li><span>Mods</span><strong id="card-mods">126</strong></li>
+            <li><span>Launcher</span><strong>Modrinth / Prism</strong></li>
+          </ul>
+          <img class="pack-card__bee pix" src="/assets/art/bee.svg" width="74" height="58" alt="">
+        </div>
+      </div>
+    </div>
+    <div class="drip" aria-hidden="true"></div>
+  </section>
+
+  <section class="mods-install" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <div class="mods-section__head">
+        <h2 class="h2" id="install-title">Install in a minute</h2>
+        <p>Use any launcher that supports Modrinth packs. No manual mod downloads.</p>
+      </div>
+      <div class="install-steps">
+        <article class="install-step">
+          <span class="install-step__num" aria-hidden="true">1</span>
+          <h3>Download the pack</h3>
+          <p>Grab <strong>Medovník 1.0.0.mrpack</strong> with the button above.</p>
+        </article>
+        <article class="install-step">
+          <span class="install-step__num" aria-hidden="true">2</span>
+          <h3>Import it</h3>
+          <p>Open the file in Modrinth App, Prism Launcher or ATLauncher. It creates a Fabric 1.21.1 instance and fetches every mod.</p>
+        </article>
+        <article class="install-step">
+          <span class="install-step__num" aria-hidden="true">3</span>
+          <h3>Join the server</h3>
+          <p>Start the new instance and connect to <code>mc.medovnik.xhyrom.dev</code>.</p>
+        </article>
+      </div>
+      <p class="install-note">
+        <img class="pix" src="/assets/art/bee.svg" width="32" height="25" alt="" aria-hidden="true">
+        <span>Includes <strong>Medovník Auth</strong> in the overrides — an optional client screen with a QR code when access needs verifying. Vanilla clients work too.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="mods-list-section" id="mods" aria-labelledby="mods-list-title">
+    <div class="container">
+      <div class="mods-list__head">
+        <div>
+          <p class="eyebrow">Inside the pack</p>
+          <h2 class="h2" id="mods-list-title"><span id="mod-count">126</span> mods</h2>
+        </div>
+        <div class="mods-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 1a5.5 5.5 0 0 1 4.34 8.88l3.64 3.65-1.42 1.41-3.64-3.64A5.5 5.5 0 1 1 6.5 1Zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg>
+          <label class="sr-only" for="mod-search">Search mods</label>
+          <input id="mod-search" type="search" placeholder="Search mods…" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <p class="mods-list__meta" id="mods-status" role="status" aria-live="polite">Loading mods…</p>
+      <ul class="mods-grid" id="mods-grid" aria-busy="true"></ul>
+      <p class="mods-empty" id="mods-empty" hidden>No mods match your search.</p>
+    </div>
+  </section>
+
+  <section class="mods-badge" id="badge" aria-labelledby="badge-title">
+    <div class="container mods-badge__grid">
+      <div class="mods-badge__copy">
+        <p class="eyebrow">For your README or Discord</p>
+        <h2 class="h2" id="badge-title">Server status badge</h2>
+        <p>Live pixel badge showing whether Medovník is online and how many players are connected. It refreshes every minute and never shows player names.</p>
+      </div>
+      <div class="mods-badge__panel">
+        <div class="badge-preview-card">
+          <img src="/api/status.svg" width="340" height="76" alt="Live Medovník server status badge">
+          <span class="badge-preview-url">https://medovnik.xhyrom.dev/api/status.svg</span>
+        </div>
+        <div class="badge-snippet">
+          <div class="badge-snippet__head">
+            <span>Markdown</span>
+            <button class="badge-copy" type="button" data-copy-target="badge-markdown">Copy</button>
+          </div>
+          <code id="badge-markdown">[![Medovník server status](https://medovnik.xhyrom.dev/api/status.svg)](https://medovnik.xhyrom.dev)</code>
+        </div>
+        <div class="badge-snippet">
+          <div class="badge-snippet__head">
+            <span>HTML</span>
+            <button class="badge-copy" type="button" data-copy-target="badge-html">Copy</button>
+          </div>
+          <code id="badge-html">&lt;a href="https://medovnik.xhyrom.dev"&gt;&lt;img src="https://medovnik.xhyrom.dev/api/status.svg" width="340" height="76" alt="Medovník server status"&gt;&lt;/a&gt;</code>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__row">
+    <a class="footer__brand brand" href="/" aria-label="Medovník – home">
+      <img class="brand__mark pix" src="/assets/art/logo-heart.svg" width="44" height="40" alt="" aria-hidden="true">
+      <span class="brand__name">Medovník</span>
+    </a>
+    <p class="footer__copy">A private Minecraft server for our friends, running Fabric 1.21.1.</p>
+    <div class="footer__links">
+      <a href="/">Home</a>
+      <a href="/admin">Admin</a>
+      <a href="/app">Sign in</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/mods.js"></script>
+</body>
+</html>

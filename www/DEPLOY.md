@@ -204,10 +204,30 @@ Set `apiKey` to the same value as `PLUGIN_API_KEY`, then restart:
 
 ---
 
-## 10. Updating later
+## 10. Mods page and server status badge
+
+- `/mods` serves `www/public/mods.html` and lists the pack from `www/public/assets/mods.json`, generated from `www/public/downloads/medovnik-1.0.0.mrpack`.
+- When you update the modpack archive, replace the file in `www/public/downloads/` and regenerate metadata:
+  ```bash
+  cd www
+  bun run mods:generate                          # uses www/public/downloads/medovnik-1.0.0.mrpack
+  # or: bun scripts/generate-mods.mjs path/to/new.mrpack
+  ```
+  The script reads Modrinth metadata via `api.modrinth.com`, reads `fabric.mod.json` from override jars, extracts override icons into `www/public/assets/mods/`, and updates `downloadUrl` / `downloadName` in `mods.json`. Keep the download filename URL-safe (e.g. `medovnik-1.1.0.mrpack`).
+- Modrinth mod icons load from `cdn.modrinth.com`; that host is allowed in the `img-src` CSP in both `www/public/_headers` and `www/src/app.ts`. Custom mods use local icons under `/assets/mods/`.
+- `GET /api/status.svg` is public (no auth), returns a pixel-art SVG badge with online/offline state and player count only — no names, IPs, or Discord data. It is cached for 60 seconds (`Cache-Control: public, max-age=60`) and returns HTTP 200 with `OFFLINE` if the server is down, mcstatus fails, or `MC_SERVER_ADDRESS` is empty.
+- Embed in Markdown:
+  ```markdown
+  [![Medovník server status](https://medovnik.xhyrom.dev/api/status.svg)](https://medovnik.xhyrom.dev)
+  ```
+
+---
+
+## 11. Updating later
 
 - **Site only:** `cd www && bun run test && bun run deploy`
 - **Mod only:** `cd mod && ./gradlew build`, replace `mods/medovnik-auth-1.0.0.jar`, restart server
+- **Modpack:** replace the `.mrpack` in `www/public/downloads/` and run `bun run --cwd www mods:generate`; commit the new archive and generated `mods.json`/icons
 - **Schema changes:** add a migration under `www/migrations/` and run `bun run db:migrate:remote` from `www/`
 - **Local development:** `cp www/.dev.vars.example www/.dev.vars`, fill in values, then from the repo root `bun run db:migrate:local` and `bun run dev` → <http://localhost:8787>
 
