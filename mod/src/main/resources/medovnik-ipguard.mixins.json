@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "sk.medovnik.ipguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ServerLoginNetworkHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}
