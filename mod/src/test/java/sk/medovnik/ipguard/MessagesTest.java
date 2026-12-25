@@ -64,7 +64,7 @@ class MessagesTest {
         assertFalse(unavailable.isBlank());
         assertFalse(unavailable.contains("null"));
         assertEquals(
-                "Overenie vstupu cez Medovník zlyhalo. Skús to o chvíľu znova, alebo sa ozvi adminovi.",
+                "Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.",
                 unavailable);
 
         assertFalse(missingConfig.isBlank());

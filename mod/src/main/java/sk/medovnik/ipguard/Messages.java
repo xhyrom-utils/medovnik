@@ -21,7 +21,7 @@ public final class Messages {
     }
 
     public static String unavailable() {
-        return "Overenie vstupu cez Medovník zlyhalo. Skús to o chvíľu znova, alebo sa ozvi adminovi.";
+        return "Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.";
     }
 
     public static String missingConfig() {
