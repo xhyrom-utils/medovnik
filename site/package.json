@@ -16,7 +16,7 @@
     "dev:session": "node scripts/dev-session.mjs"
   },
   "dependencies": {
-    "hono": "^4.13.28"
+    "hono": "^5.0.5"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
