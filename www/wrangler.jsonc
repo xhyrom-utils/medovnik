@@ -1,24 +1,36 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "medovnik",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-08-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/verify", "/auth/*", "/api/*"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "medovnik-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "observability": {
-    "enabled": true
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "medovnik",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "404-page",
+		"run_worker_first": [
+			"/verify",
+			"/auth/*",
+			"/api/*"
+		]
+	},
+	"vars": {
+    "PUBLIC_URL": "https://medovnik.xhyrom.dev",
+    "DISCORD_CLIENT_ID": "1585631479784935456",
+    "ADMIN_DISCORD_IDS": "525316393768452098",
+    "MC_SERVER_ADDRESS": "mc.medovnik.xhyrom.dev",
+    "MC_SERVER_PORT": "",
+    "IPV4_LOOKUP_URL": "https://api4.ipify.org?format=json"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "medovnik-db",
+			"database_id": "5b61eb31-a177-4e5b-afd3-24544551501d",
+			"migrations_dir": "migrations"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
 }
