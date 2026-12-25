@@ -1,8 +1,8 @@
 node_modules/
-site/node_modules/
-site/.dev.vars
-site/.wrangler/
-site/dist/
+www/node_modules/
+www/.dev.vars
+www/.wrangler/
+www/dist/
 mod/.gradle/
 mod/build/
 mod/run/

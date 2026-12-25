@@ -1,7 +1,9 @@
 {
-  "name": "medovnik-site",
+  "name": "medovnik-www",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "Jozef Steinhübl",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

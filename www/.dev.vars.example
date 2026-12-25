@@ -27,5 +27,5 @@ MC_SERVER_ADDRESS=mc.medovnik.xhyrom.dev
 MC_SERVER_PORT=
 
 # Service used to detect the browser's IPv4 address (JSON .ip or plain text).
-# If you change it, update connect-src in site/public/_headers (CSP) too.
+# If you change it, update connect-src in www/public/_headers (CSP) too.
 IPV4_LOOKUP_URL=https://api4.ipify.org?format=json

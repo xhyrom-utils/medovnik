@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local development helper: prints a signed `medovnik_session` cookie for `curl`/browser tests.
-// Not a production route. Reads SESSION_SECRET from the environment first, then from site/.dev.vars.
+// Not a production route. Reads SESSION_SECRET from the environment first, then from www/.dev.vars.
 
 import { createHmac } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";

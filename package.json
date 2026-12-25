@@ -3,26 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "description": "Medovník — private Minecraft server access via Discord and IP verification (Cloudflare Worker site + Fabric mod)",
-  "license": "MIT",
+  "license": "Apache-2.0",
+  "author": "Jozef Steinhübl",
   "workspaces": [
-    "site"
+    "www"
   ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "npm run dev --workspace=medovnik-site",
-    "art": "npm run art --workspace=medovnik-site",
-    "db:migrate:local": "npm run db:migrate:local --workspace=medovnik-site",
-    "db:migrate:remote": "npm run db:migrate:remote --workspace=medovnik-site",
-    "deploy:site": "npm run deploy --workspace=medovnik-site",
-    "typecheck": "npm run typecheck --workspace=medovnik-site",
-    "test:site": "npm run test --workspace=medovnik-site",
+    "dev": "npm run dev --workspace=medovnik-www",
+    "art": "npm run art --workspace=medovnik-www",
+    "db:migrate:local": "npm run db:migrate:local --workspace=medovnik-www",
+    "db:migrate:remote": "npm run db:migrate:remote --workspace=medovnik-www",
+    "deploy:www": "npm run deploy --workspace=medovnik-www",
+    "typecheck": "npm run typecheck --workspace=medovnik-www",
+    "test:www": "npm run test --workspace=medovnik-www",
     "test:mod": "cd mod && ./gradlew test --console=plain",
-    "test": "npm run test:site && npm run test:mod",
-    "build:site": "npm run build --workspace=medovnik-site",
+    "test": "npm run test:www && npm run test:mod",
+    "build:www": "npm run build --workspace=medovnik-www",
     "build:mod": "cd mod && ./gradlew build --console=plain",
-    "build": "npm run build:site && npm run build:mod",
+    "build": "npm run build:www && npm run build:mod",
     "check": "npm run typecheck && npm test && npm run build"
   }
 }

@@ -20,6 +20,7 @@ export default defineConfig(async () => {
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
         miniflare: {
+          compatibilityFlags: ["nodejs_compat"],
           bindings: {
             TEST_MIGRATIONS: migrations,
             ...TEST_VARS,
