@@ -39,6 +39,11 @@ public final class MedovnikAuth implements ModInitializer {
     }
 
     public static CheckDecision check(String mcName, String ip) {
+        // Client-side installs are only for the optional QR kick screen. Integrated servers
+        // (singleplayer, LAN) must never be gated by Medovnik Auth just because the client jar is present.
+        if (FabricLoader.getInstance().getEnvironmentType() != EnvType.SERVER) {
+            return CheckDecision.allowed();
+        }
         try {
             CheckService service = ensureService();
             CheckDecision decision = service.check(mcName, ip);
