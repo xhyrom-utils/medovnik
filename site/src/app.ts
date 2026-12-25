@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { resolveDeps, type AppDeps } from "./deps";
 import { ConfigError, publicConfigFromEnv, type Env } from "./env";
+import { registerAccountRoutes } from "./routes/account";
+import { registerAuthRoutes } from "./routes/auth";
 
 const CONFIG_ERROR_MESSAGE = "Server nie je správne nakonfigurovaný. Ozvi sa adminovi.";
 const SERVER_ERROR_MESSAGE = "Niečo sa pokazilo. Skús to znova.";
@@ -17,8 +19,8 @@ function isJsonRoute(pathname: string): boolean {
 
 export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> {
   const app = new Hono<{ Bindings: Env }>();
-  // Resolve defaults now so later route modules share one clock/fetch implementation.
-  resolveDeps(deps);
+  // Resolve defaults now so all route modules share one clock/fetch implementation.
+  const d = resolveDeps(deps);
 
   app.use("/api/*", async (c, next) => {
     await next();
@@ -26,6 +28,9 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
   });
 
   app.get("/api/config", (c) => c.json(publicConfigFromEnv(c.env)));
+
+  registerAuthRoutes(app, d);
+  registerAccountRoutes(app, d);
 
   app.notFound((c) => {
     if (isJsonRoute(new URL(c.req.url).pathname)) {
