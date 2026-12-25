@@ -1,6 +1,6 @@
 # Medovník
 
-Private Minecraft server access for a group of friends: Discord login on a small Cloudflare-hosted website, a Fabric server-side mod that checks the player's IP at login, and an admin page for pre-linking Discord accounts to Minecraft nicknames. When a friend's IP changes, they open the site, log in with Discord and their IP is updated without the admin touching anything.
+Private Minecraft server access for a group of friends: Discord login on a small Cloudflare-hosted website, a Fabric server-side mod that checks the player's IP at login, and an admin page for pre-linking Discord accounts to Minecraft usernames. When a friend's IP changes, they open the site, log in with Discord and their IP is updated without the admin touching anything.
 
 > UI copy, API messages and mod kick messages are English. The product name "Medovník" keeps its Slovak diacritic; the mod's registered name is **Medovnik Auth**.
 
@@ -34,7 +34,7 @@ Cloudflare Workers cannot accept inbound connections or host the Minecraft proto
  └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Admin pre-links accounts** on `/admin`: Minecraft nick ↔ Discord ID (optional manual IPv4).
+1. **Admin pre-links accounts** on `/admin`: Minecraft username ↔ Discord ID (optional manual IPv4).
 2. **Friend logs in** on `/` with Discord (`scope identify`). `/app` shows their Discord ID to send to the admin until linked; once linked, opening `/app` automatically syncs their current IP (browser IPv4 lookup via `IPV4_LOOKUP_URL` + Worker-observed IPv4/IPv6).
 3. **Friend joins the Minecraft server.** The Fabric mod calls `POST /api/check` with the nick and the connecting IP. The Worker matches IPv4 exactly, or IPv6 within the same `/64` prefix, and returns `allow` or a reason (`not_linked`, `no_ip`, `ip_mismatch`). On deny, the mod disconnects the player before login success and shows an English message with a link to the site.
 4. **IP changes** require no admin action: the friend opens `/app` (or clicks **Update IP**) and the next login check uses the new IP.
@@ -125,7 +125,7 @@ Example API smoke test against local dev:
 curl -sS -X POST http://localhost:8787/api/check \
   -H "Authorization: Bearer <PLUGIN_API_KEY from .dev.vars>" \
   -H "Content-Type: application/json" \
-  -d '{"mcName":"Samo_Nozky","ip":"85.248.12.34"}'
+  -d '{"mcName":"steve","ip":"85.248.12.34"}'
 ```
 
 Note: `POST /api/ip` requires `Content-Type: application/json` and, in the browser, `{}` is sent; the Worker prefers observed IPv4 from `CF-Connecting-IP` if present, otherwise stores the browser-supplied IPv4 and observed IPv6. Locally `wrangler dev` sets `CF-Connecting-IP` to `::1`, so without a successful IPv4 lookup you will see `{"ipv4":null,"ipv6":"::1","warning":"ipv4_unknown"}` — that is expected and exercises the IPv6-only path.
@@ -188,7 +188,7 @@ If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `conn
 
 1. Log in on `/admin` with a Discord account listed in `ADMIN_DISCORD_IDS` (other logged-in users see “This page is for the admin only.”).
 2. In **Add player**, enter:
-   - **Minecraft nick** (3–16 chars: letters, digits, underscore; matched case-insensitively),
+   - **Minecraft Username** (3–16 chars: letters, digits, underscore; matched case-insensitively),
    - **Discord ID** (17–20 digits),
    - optionally **IPv4** (useful as an immediate fallback before the friend's first login).
 3. Where to get a friend's Discord ID:
@@ -203,7 +203,7 @@ If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `conn
 
 - Log in with Discord via **Sign in with Discord**.
 - If the admin has not linked the account yet, `/app` shows the Discord ID to copy and send to the admin, plus **Check again** (no logout needed after the admin adds the pair).
-- Once linked, `/app` shows the Minecraft nick, stored IP, last update time and server address. Opening the page automatically syncs the current IP; **Update IP** does the same manually and shows **IP updated** + the **Done!** stamp. **Copy address** copies the server address.
+- Once linked, `/app` shows the Minecraft username, stored IP, last update time and server address. Opening the page automatically syncs the current IP; **Update IP** does the same manually and shows **IP updated** + the **Done!** stamp. **Copy address** copies the server address.
 - Only the player and the admin can see that player's IP.
 
 ## Fabric mod (`Medovnik Auth` / `medovnik-auth`)
@@ -252,7 +252,7 @@ How the check works (actual implementation):
 - `ServerLoginNetworkHandlerMixin` injects at `HEAD` of `ServerLoginNetworkHandler.sendSuccessPacket(GameProfile)` (Yarn 1.21.1), calls `POST /api/check` with `{mcName, ip}` from the connection address, and on deny calls `disconnect(Text.literal(message))` and cancels the login-success packet.
 - Logs every decision without the API key: `ALLOW <nick> from <ip>` or `DENY <nick> from <ip>: <reason>`.
 - On deny the player sees an English message with the site URL:
-  - `not_linked`: “This Minecraft nick isn't linked through Medovník. Sign in at `<siteUrl>`.”
+  - `not_linked`: “This Minecraft username isn't linked through Medovník. Sign in at `<siteUrl>`.”
   - `no_ip`: “We don't have an IP saved for `<nick>` yet. Sign in at `<siteUrl>` to update it.”
   - `ip_mismatch`: “Your IP doesn't match the IP saved for `<nick>`. Sign in at `<siteUrl>` to update it.”
 - If the API returns 401/403/5xx, times out or returns invalid JSON, `failOpen: false` denies with “Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.”; `failOpen: true` allows. A missing/placeholder `apiKey`/`apiUrl` denies with “Medovník access isn't configured yet. Please contact the admin.” unless `failOpen` is true.
@@ -305,7 +305,7 @@ cd mod
 
 ## Limitations / non-goals
 
-- **No self-service pairing** (no in-game code or request approval): the admin must pre-link each Discord ID ↔ Minecraft nick pair.
+- **No self-service pairing** (no in-game code or request approval): the admin must pre-link each Discord ID ↔ Minecraft username pair.
 - **Single server** in the UI/config (`MC_SERVER_ADDRESS` / `MC_SERVER_PORT`); the data model and API do not forbid multiple servers, but there is no multi-server UI.
 - No Discord bot, role sync, banning, player tracking, IP history or analytics.
 - Does not replace the vanilla whitelist; it only adds the IP check on top of it. Offline-mode servers remain spoofable for anyone who knows a whitelisted nick + matching IP, so keep the vanilla whitelist enabled.

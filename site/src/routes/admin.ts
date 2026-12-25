@@ -16,12 +16,12 @@ import type { SessionUser } from "../session";
 import { normalizeDiscordId, normalizeMcName } from "../validation";
 
 const INVALID_MC_NAME_MESSAGE =
-  "Minecraft nick must be 3–16 characters (letters, numbers, underscore).";
+  "Minecraft username must be 3–16 characters (letters, numbers, underscore).";
 const INVALID_DISCORD_ID_MESSAGE =
   "Discord ID is the numeric account ID (17–20 digits), not a name with @.";
 const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
 const INVALID_REQUEST_MESSAGE = "The request is malformed.";
-const NICK_TAKEN_MESSAGE = "This Minecraft nick is already linked to another account.";
+const NICK_TAKEN_MESSAGE = "This Minecraft username is already linked to another account.";
 const NOT_FOUND_MESSAGE = "That player is no longer on the list.";
 const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
 const FORBIDDEN_MESSAGE = "This page is for the admin only.";

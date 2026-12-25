@@ -175,7 +175,7 @@ function renderUnlinked(me) {
     el(
       "p",
       "state-card__text",
-      "Send the admin your Discord ID and Minecraft nick. Once they add you, click Check again.",
+      "Send the admin your Discord ID and Minecraft username. Once they add you, click Check again.",
     ),
   );
 
@@ -215,7 +215,7 @@ function renderUnlinked(me) {
 
   const steps = el("ol", "mini-steps");
   steps.append(
-    el("li", "", "Send the admin your Minecraft nick and the Discord ID above."),
+    el("li", "", "Send the admin your Minecraft username and the Discord ID above."),
     el("li", "", "Once the admin adds you, click Check again."),
   );
   card.appendChild(steps);
@@ -333,7 +333,7 @@ function renderLinked(me) {
   const who = el("div", "pass__who");
   who.appendChild(createAvatar(user, "pass__avatar"));
   const whoText = el("div");
-  whoText.appendChild(el("span", "field-label", "Minecraft nick"));
+  whoText.appendChild(el("span", "field-label", "Minecraft Username"));
   whoText.appendChild(el("p", "pass__nick", linked.mcName));
   const discord = el("p", "pass__discord");
   discord.append(document.createTextNode("Linked with Discord "));

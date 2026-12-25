@@ -372,7 +372,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({
       error: "not_linked",
-      message: "This Discord account isn't linked to a Minecraft nick yet.",
+      message: "This Discord account isn't linked to a Minecraft username yet.",
     });
   });
 

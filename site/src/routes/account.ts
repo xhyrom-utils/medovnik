@@ -8,7 +8,7 @@ import { normalizeIp, normalizeIpv4 } from "../ip";
 const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
 const INVALID_REQUEST_MESSAGE = "The request is malformed.";
 const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
-const NOT_LINKED_MESSAGE = "This Discord account isn't linked to a Minecraft nick yet.";
+const NOT_LINKED_MESSAGE = "This Discord account isn't linked to a Minecraft username yet.";
 
 export function registerAccountRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps): void {
   app.get("/api/me", async (c) => {

@@ -11,7 +11,7 @@ public final class Messages {
             return unknown(url);
         }
         return switch (reason) {
-            case "not_linked" -> "This Minecraft nick isn't linked through Medovník. Sign in at " + url + ".";
+            case "not_linked" -> "This Minecraft username isn't linked through Medovník. Sign in at " + url + ".";
             case "no_ip" -> "We don't have an IP saved for " + safeNick
                     + " yet. Sign in at " + url + " to update it.";
             case "ip_mismatch" -> "Your IP doesn't match the IP saved for " + safeNick

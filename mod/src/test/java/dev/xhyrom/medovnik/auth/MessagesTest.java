@@ -14,11 +14,11 @@ class MessagesTest {
     void notLinkedContainsUrlWithoutDoubleSlashAndExactText() {
         String message = Messages.deny("not_linked", NICK, SITE_URL);
 
-        assertTrue(message.contains("This Minecraft nick isn't linked through Medovník."));
+        assertTrue(message.contains("This Minecraft username isn't linked through Medovník."));
         assertTrue(message.contains("https://mc.example.test"));
         assertFalse(message.contains("https://mc.example.test//"));
         assertEquals(
-                "This Minecraft nick isn't linked through Medovník. Sign in at https://mc.example.test.",
+                "This Minecraft username isn't linked through Medovník. Sign in at https://mc.example.test.",
                 message);
     }
 

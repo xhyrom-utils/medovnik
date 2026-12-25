@@ -119,7 +119,7 @@ class CheckServiceTest {
 
             assertFalse(decision.allow());
             assertEquals("not_linked", decision.reason());
-            assertTrue(decision.message().contains("This Minecraft nick isn't linked through Medovník."));
+            assertTrue(decision.message().contains("This Minecraft username isn't linked through Medovník."));
             assertTrue(decision.message().contains(SITE_URL));
             assertEquals(Messages.deny("not_linked", NICK, SITE_URL), decision.message());
         }

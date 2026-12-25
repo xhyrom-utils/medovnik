@@ -7,7 +7,7 @@ Status: approved 2026-12-25 (with a hero lead adjustment — no “Sign in with 
 
 Medovník is a private Minecraft server for a group of friends. Not everyone owns Minecraft, so access is protected by the vanilla whitelist and an IP whitelist. When someone's IP address changes, the admin has to edit the list manually — that is exactly what we want to eliminate.
 
-The goal is a simple website where a friend signs in with Discord, their current IP is stored against their Minecraft nick, and the server lets them in on connect without any admin intervention. The admin only pre-links the Discord account to the Minecraft nick (that was the user's choice).
+The goal is a simple website where a friend signs in with Discord, their current IP is stored against their Minecraft username, and the server lets them in on connect without any admin intervention. The admin only pre-links the Discord account to the Minecraft username (that was the user's choice).
 
 The server runs on **Minecraft 1.21.1 / Fabric**. The website runs on Cloudflare (Worker + D1 + static assets). The game server pulls the verification result itself — no new ports and no hosting panel access.
 
@@ -16,7 +16,7 @@ The server runs on **Minecraft 1.21.1 / Fabric**. The website runs on Cloudflare
 **Goals**
 
 - A friend with an already linked account signs in with Discord and their current IP is saved without any further clicking (the manual refresh button remains).
-- The admin manages Discord ↔ Minecraft nick pairs on the website: add, remove, or manually edit an IP.
+- The admin manages Discord ↔ Minecraft username pairs on the website: add, remove, or manually edit an IP.
 - The Fabric mod verifies the nick + IP against the Worker at login and, on denial, shows a clear English message with a link to the website.
 - The website is in English, works on mobile and desktop, is accessible and visually memorable: a pixel-art gingerbread heart, Slovak gingerbread, no generic SaaS dashboard.
 - No real secrets in the repository; everything is configured through Wrangler / `.dev.vars`.
@@ -56,8 +56,8 @@ The server runs on **Minecraft 1.21.1 / Fabric**. The website runs on Cloudflare
    - *Cloudflare D1 (chosen)*: a free relational SQLite database; simple lookup by nick, unique Discord ID, list for the admin.
    - *KV*: would need a second index `nick → discord_id` for `/api/check` and manual consistency maintenance; the player list for the admin is cumbersome. Rejected.
 
-3. **First Discord ↔ Minecraft nick link** (user's decision)
-   - *Admin adds the pair in advance (chosen)*: simplest and safest. The admin enters the Minecraft nick + Discord ID in `/admin`; the player then signs in and the IP is saved automatically.
+3. **First Discord ↔ Minecraft username link** (user's decision)
+   - *Admin adds the pair in advance (chosen)*: simplest and safest. The admin enters the Minecraft username + Discord ID in `/admin`; the player then signs in and the IP is saved automatically.
    - *Self-service in-game code*: more convenient for the player, but the mod would have to handle commands and temporarily allow unlinked players. Future extension.
    - *Request approval on the website*: middle ground; unnecessary when the admin knows the nicks anyway. Future extension.
 
@@ -127,7 +127,7 @@ CREATE TABLE players (
 CREATE INDEX idx_players_discord_id ON players(discord_id);
 ```
 
-- Minecraft nick: 3–16 characters `[A-Za-z0-9_]` (Java nick), stored as the admin entered it, compared case-insensitively. Discord ID: `^\d{17,20}$`.
+- Minecraft username: 3–16 characters `[A-Za-z0-9_]` (Java nick), stored as the admin entered it, compared case-insensitively. Discord ID: `^\d{17,20}$`.
 - One nick = at most one Discord account; one Discord account = at most one nick. Conflicts return 409 with a specific English message.
 - An unknown (unlinked) Discord user is not stored in the DB; their session exists only in the signed cookie.
 - On every Discord login, the `discord_username`, `discord_display_name`, `discord_avatar`, and `last_login_at` snapshot is refreshed for an existing pair.
@@ -137,7 +137,7 @@ CREATE INDEX idx_players_discord_id ON players(discord_id);
 ### 7.1 Admin adds a friend
 
 1. The admin opens `/admin` and signs in with Discord (redirect back to `/admin`).
-2. They fill in the Minecraft nick, Discord ID, and optionally IPv4. They submit “Add player”.
+2. They fill in the Minecraft username, Discord ID, and optionally IPv4. They submit “Add player”.
 3. The player appears in the list (without an IP or with the manually entered IP).
 4. The admin gets the Discord ID from the friend: an unlinked friend sees it on `/app` with the “Copy my Discord ID” button. The admin can also find it in Discord (Developer Mode → Copy User ID). The helper text is right in the admin page.
 
@@ -280,13 +280,13 @@ Contrast: text on dark is `--icing-50`/`--icing-200`; on honey buttons, dark `--
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Profile `/app`**: dark background, on the left a heading + “pass” (an icing card with gingerbread trim): Minecraft nick, Discord name, stored IP in large type, “last updated”, primary button “Update IP”, server address with “Copy address”. On the right a smaller heart (same art, different crop) and the small note “Only you and the admin can see your IP.” States:
+- **Profile `/app`**: dark background, on the left a heading + “pass” (an icing card with gingerbread trim): Minecraft username, Discord name, stored IP in large type, “last updated”, primary button “Update IP”, server address with “Copy address”. On the right a smaller heart (same art, different crop) and the small note “Only you and the admin can see your IP.” States:
   - loading: skeleton with the text “Loading your profile…”;
   - signed out: invitation to Discord login (“This profile is for signed-in players.”, “Sign in with Discord”);
   - unlinked: card “This Discord isn't linked yet.” + Discord name, ID, “Copy my Discord ID” button, instructions for the admin, “Check again” button;
   - linked: automatic sync; success = green stamp “Done!” + IP; warning `ipv4_unknown` = subtle honey strip with explanation; error = poppy strip with “Try again”;
   - successful update via the button: toast “IP updated” plus brief pixel confetti (reduced-motion: no movement).
-- **Admin `/admin`**: same bar + “Admin” badge. Heading “Players”, short description. Card with the “Add player” form (Minecraft nick, Discord ID, optional IPv4) and a helper `<details>` “Where do I find the Discord ID?”. Player list: table on desktop / cards on mobile: nick + Discord (@handle or ID), IP, updated, actions “Edit IP” (inline field + Save/Cancel) and “Remove” (two-step “Remove this player?” → Remove / Cancel). Empty state with guidance. Form error messages are specific (nick duplicate, Discord duplicate, invalid format). A non-admin sees “This page is for the admin only.” and a “Back home” link.
+- **Admin `/admin`**: same bar + “Admin” badge. Heading “Players”, short description. Card with the “Add player” form (Minecraft username, Discord ID, optional IPv4) and a helper `<details>` “Where do I find the Discord ID?”. Player list: table on desktop / cards on mobile: nick + Discord (@handle or ID), IP, updated, actions “Edit IP” (inline field + Save/Cancel) and “Remove” (two-step “Remove this player?” → Remove / Cancel). Empty state with guidance. Form error messages are specific (nick duplicate, Discord duplicate, invalid format). A non-admin sees “This page is for the admin only.” and a “Back home” link.
 - **404**: simple dark page with a pixel bee and a “Back home” button (“This page doesn't exist.”).
 
 **Pixel art.**
@@ -310,9 +310,9 @@ Contrast: text on dark is `--icing-50`/`--icing-200`; on honey buttons, dark `--
 **Copy (en).** Active voice, short sentences, natural English; the UI is `<html lang="en">`. Button and result use the same wording: “Update IP” → “IP updated”; “Copy address” → “Address copied”. Errors say what happened and what to do. Examples:
 - H1: “Medovník remembers you.”
 - Lead: “A private Minecraft server for our friends. When your IP changes, you no longer have to message the admin — Medovník remembers it.”
-- Unlinked state: “This Discord isn't linked yet. Send the admin your Discord ID and Minecraft nick. Once they add you, click Check again.”
+- Unlinked state: “This Discord isn't linked yet. Send the admin your Discord ID and Minecraft username. Once they add you, click Check again.”
 - In-game denial (`ip_mismatch`): “Your IP doesn't match the IP saved for {nick}. Sign in at {url} to update it.”
-- Denial `not_linked`: “This Minecraft nick isn't linked through Medovník. Sign in at {url}.”
+- Denial `not_linked`: “This Minecraft username isn't linked through Medovník. Sign in at {url}.”
 - Denial `no_ip`: “We don't have an IP saved for {nick} yet. Sign in at {url} to update it.”
 
 ## 12. Fabric mod (`Medovnik Auth` / `medovnik_auth`)
@@ -361,9 +361,9 @@ Contrast: text on dark is `--icing-50`/`--icing-200`; on honey buttons, dark `--
 - Session expired / corrupted → `/app` appears signed out; no error page.
 - `ipify` unavailable / blocked by an ad blocker → `{}` is sent; if CF sees IPv4 it is saved; otherwise a warning and the previous IPv4 remains.
 - The player is linked but has no IP yet (the admin added them and they haven't signed in) → in game `no_ip`, the message sends them to the website: “We don't have an IP saved for {nick} yet. Sign in at {url} to update it.”
-- The admin removes a player during their session → `/api/me` immediately returns `linked: null`; in game `not_linked`: “This Minecraft nick isn't linked through Medovník. Sign in at {url}.”
+- The admin removes a player during their session → `/api/me` immediately returns `linked: null`; in game `not_linked`: “This Minecraft username isn't linked through Medovník. Sign in at {url}.”
 - D1 outage → API returns 500 `{error:"server_error"}` with “Something went wrong. Please try again.” (or the configuration-error message); the mod follows `failOpen`.
-- Duplicate nick (case-insensitive) or Discord ID → 409 with the conflicting name and the matching English message: `nick_taken` “This Minecraft nick is already linked to another account.” / `discord_taken` “This Discord account is already linked to the nick {mcName}.”
+- Duplicate nick (case-insensitive) or Discord ID → 409 with the conflicting name and the matching English message: `nick_taken` “This Minecraft username is already linked to another account.” / `discord_taken` “This Discord account is already linked to the nick {mcName}.”
 - Discord avatar missing → `avatarUrl: null`, the UI uses a pixel default avatar.
 - Double-click / repeated form submission → the button is disabled during the request (`aria-busy`), admin create is idempotently protected by 409.
 - The server runs in offline mode (an assumption, since not everyone owns Minecraft): the vanilla whitelist + our mod are the only protection; be aware that without the vanilla whitelist, nicks are spoofable. The README emphasizes this.

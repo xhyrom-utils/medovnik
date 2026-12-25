@@ -19,7 +19,7 @@ const DISCORD_ID_RE = /^\d{17,20}$/;
 const IPV4_RE = /^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/;
 
 const INVALID_MC_NAME_MESSAGE =
-  "Minecraft nick must be 3–16 characters (letters, numbers, underscore).";
+  "Minecraft username must be 3–16 characters (letters, numbers, underscore).";
 const INVALID_DISCORD_ID_MESSAGE =
   "Discord ID is the numeric account ID (17–20 digits), not a name with @.";
 const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
@@ -235,7 +235,7 @@ function renderAdmin(me) {
     el(
       "p",
       "",
-      "Add a Discord account and Minecraft nick pair. Medovník picks up the player's IP automatically the first time they sign in. You can overwrite it at any time.",
+      "Add a Discord account and Minecraft username pair. Medovník picks up the player's IP automatically the first time they sign in. You can overwrite it at any time.",
     ),
   );
   head.appendChild(headText);
@@ -250,7 +250,7 @@ function renderAdmin(me) {
     el(
       "p",
       "add-form__hint",
-      "Minecraft nick is what the player types when joining. Discord ID is the numeric account ID, not a name with @.",
+      "Minecraft username is what the player types when joining. Discord ID is the numeric account ID, not a name with @.",
     ),
   );
 
@@ -262,8 +262,8 @@ function renderAdmin(me) {
   const mcField = createField({
     id: "mc-name",
     name: "mcName",
-    label: "Minecraft nick",
-    placeholder: "Samo_Nozky",
+    label: "Minecraft Username",
+    placeholder: "steve",
     maxLength: 16,
   });
   const discordField = createField({
