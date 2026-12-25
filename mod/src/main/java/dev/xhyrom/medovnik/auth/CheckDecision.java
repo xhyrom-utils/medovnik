@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 /**
  * Immutable decision returned by the Medovník API check.

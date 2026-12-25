@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 public final class Messages {
     private Messages() {

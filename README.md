@@ -29,7 +29,7 @@ The Minecraft server cannot be called from Cloudflare Workers (no raw TCP / RCON
  ┌───────────────────────────────┴──────────────────────────────────────────────┐
  │ Fabric 1.21.1 server "Medovník"                                              │
  │ • vanilla whitelist stays enabled                                            │
- │ • mod medovnik-ipguard: mixin before login success → allow / deny            │
+ │ • mod Medovnik Auth (medovnik_auth): mixin before login success → allow / deny            │
  │   deny = disconnect with a Slovak message containing the site URL            │
  └──────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -58,17 +58,17 @@ site/                       Cloudflare Worker + static site + tests
   wrangler.jsonc            Worker name, assets, D1 binding DB, compatibility date
   .dev.vars.example         local config template (copy to .dev.vars, never commit .dev.vars)
   package.json              npm scripts
-mod/                        Fabric 1.21.1 server mod (Gradle + Yarn mappings + mixin)
-  src/main/java/sk/medovnik/ipguard/
-    MedovnikIpGuard.java    ModInitializer, static check(), logging
-    Config.java             config/medovnik-ipguard.json load/create/normalize
+mod/                        Fabric 1.21.1 server mod (Gradle Kotlin DSL + Yarn mappings + mixin)
+  src/main/java/dev/xhyrom/medovnik/auth/
+    MedovnikAuth.java        ModInitializer, static check(), logging
+    Config.java             config/medovnik-auth.json load/create/normalize
     CheckService.java       java.net.http client for POST /api/check, failOpen policy
     Messages.java           Slovak deny / unavailable / missing-config messages
     CheckDecision.java      decision record (allow, reason, message)
     mixin/ServerLoginNetworkHandlerMixin.java  injects at ServerLoginNetworkHandler.sendSuccessPacket
-  src/main/resources/       fabric.mod.json, medovnik-ipguard.mixins.json
+  src/main/resources/       fabric.mod.json, medovnik-auth.mixins.json
   src/test/                 JUnit 5 tests (Messages, Config, CheckService)
-  build.gradle, gradle.properties, settings.gradle, gradlew
+  build.gradle.kts, gradle.properties, settings.gradle.kts, gradlew
 docs/superpowers/           approved spec and implementation plan
 README.md
 ```
@@ -206,7 +206,7 @@ If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `conn
 - Once linked, `/app` shows the Minecraft nick, stored IP, last update time and server address. Opening the page automatically syncs the current IP; **Aktualizovať IP** does the same manually and shows **IP aktualizovaná** + the **Hotovo!** stamp. **Skopírovať adresu** copies the server address.
 - Only the player and the admin can see that player's IP.
 
-## Fabric mod (`medovnik-ipguard`)
+## Fabric mod (`Medovnik Auth` / `medovnik-auth`)
 
 Built for **Minecraft 1.21.1**, **Fabric Loader ≥ 0.16.0** (developed with 0.20.1), **Java 21**, server-side, **no Fabric API dependency**. It uses classic `fabric-loom` 1.11-SNAPSHOT, Gradle 8.14.4 wrapper and Yarn mappings `1.21.1+build.3`.
 
@@ -217,12 +217,12 @@ cd mod
 ./gradlew test build --console=plain
 ```
 
-The server jar is `mod/build/libs/medovnik-ipguard-1.0.0.jar` (do not copy the `-sources.jar`). The first Gradle run downloads Minecraft/Yarn/Loom; it needs internet and Java 21.
+The server jar is `mod/build/libs/medovnik-auth-1.0.0.jar` (do not copy the `-sources.jar`). The first Gradle run downloads Minecraft/Yarn/Loom; it needs internet and Java 21.
 
 ### Install and configure
 
-1. Stop the server. Copy `mod/build/libs/medovnik-ipguard-1.0.0.jar` into the server's `mods/` directory.
-2. Start the server once to create `config/medovnik-ipguard.json`, or create it manually:
+1. Stop the server. Copy `mod/build/libs/medovnik-auth-1.0.0.jar` into the server's `mods/` directory.
+2. Start the server once to create `config/medovnik-auth.json`, or create it manually:
 
 ```json
 {
@@ -248,7 +248,7 @@ The server jar is `mod/build/libs/medovnik-ipguard-1.0.0.jar` (do not copy the `
 
 How the check works (actual implementation):
 
-- `fabric.mod.json` declares `environment: "server"` and entrypoint `main` → `sk.medovnik.ipguard.MedovnikIpGuard` (a `ModInitializer`), loading `medovnik-ipguard.mixins.json`.
+- `fabric.mod.json` declares `environment: "server"` and entrypoint `main` → `dev.xhyrom.medovnik.auth.MedovnikAuth` (a `ModInitializer`), loading `medovnik-auth.mixins.json`.
 - `ServerLoginNetworkHandlerMixin` injects at `HEAD` of `ServerLoginNetworkHandler.sendSuccessPacket(GameProfile)` (Yarn 1.21.1), calls `POST /api/check` with `{mcName, ip}` from the connection address, and on deny calls `disconnect(Text.literal(message))` and cancels the login-success packet.
 - Logs every decision without the API key: `ALLOW <nick> from <ip>` or `DENY <nick> from <ip>: <reason>`.
 - On deny the player sees a Slovak message with the site URL:
@@ -296,7 +296,7 @@ cd mod
 - **IPv4 vs IPv6** — dual-stack browsers may reach Cloudflare over IPv6; then the Worker stores IPv6 plus the IPv4 returned by the browser lookup. IPv6 login matching uses the `/64` prefix (tolerates rotating privacy addresses within one home network); IPv4 is exact. Locally `wrangler dev` always supplies `CF-Connecting-IP: ::1`, so `/api/ip` normally shows `warning: "ipv4_unknown"` unless the browser lookup supplies an IPv4.
 - **`ipv4_unknown` / warning on `/app`** — the browser could not get an IPv4 (ad blocker, network/CSP, timeout, VPN). The previous IPv4 is kept (never overwritten with empty). Disable blockers/VPN, ensure `IPV4_LOOKUP_URL` is reachable, then click **Aktualizovať IP** or ask the admin to set IPv4 manually.
 - **Player denied with “Overenie vstupu cez Medovník zlyhalo…”** — fail-closed is active (`failOpen: false`) and the mod could not get a valid 200 JSON response. Check that the server can reach `apiUrl`, the Worker is deployed and healthy, `apiKey` matches `PLUGIN_API_KEY`, and `apiUrl` points at `/api/check`. Server logs show `API rejected credentials (HTTP 401)` or `API request failed: ...` without leaking the key. Do not set `failOpen: true` unless you accept letting players in during outages.
-- **Player denied with “Vstup cez Medovník nie je nakonfigurovaný…”** — the mod config still has the placeholder `REPLACE_WITH_PLUGIN_API_KEY` or missing `apiUrl`/`apiKey` while `enabled` is true. Edit `config/medovnik-ipguard.json` and restart.
+- **Player denied with “Vstup cez Medovník nie je nakonfigurovaný…”** — the mod config still has the placeholder `REPLACE_WITH_PLUGIN_API_KEY` or missing `apiUrl`/`apiKey` while `enabled` is true. Edit `config/medovnik-auth.json` and restart.
 - **Cookies / login on localhost** — use `http://localhost:8787` consistently (same host and port); `Secure` is off because `PUBLIC_URL` is `http://`, so plain HTTP works. If you set an HTTPS `PUBLIC_URL` locally, the cookie becomes `Secure` and will not be stored over HTTP. OAuth redirect URI must match `PUBLIC_URL + /auth/callback` exactly. Old cookies become invalid after changing `SESSION_SECRET`.
 - **404 page** — unknown static paths return `public/404.html` with HTTP 404 and the styled dark bee page; unknown `/api/*` or `/auth/*` paths return JSON 404.
 - **CSP error in console after changing `IPV4_LOOKUP_URL`** — update `connect-src` in `site/public/_headers` to include the new origin (and keep `'self'`), then rebuild/redeploy; otherwise the browser blocks the IPv4 lookup and you get `ipv4_unknown`.

@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,7 +31,7 @@ class ConfigTest {
     void loadOrCreateCreatesDefaultFileAndReturnsDefaults() throws IOException {
         Config config = Config.loadOrCreate(tmpDir);
 
-        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        Path file = tmpDir.resolve("medovnik-auth.json");
         assertTrue(Files.exists(file));
         String written = Files.readString(file);
         assertTrue(written.contains("medovnik.example.sk/api/check"));
@@ -48,7 +48,7 @@ class ConfigTest {
 
     @Test
     void loadOrCreateReadsValuesAndNormalizesSiteUrl() throws IOException {
-        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        Path file = tmpDir.resolve("medovnik-auth.json");
         Files.writeString(file, """
                 {
                   "enabled": false,
@@ -73,7 +73,7 @@ class ConfigTest {
 
     @Test
     void loadOrCreateReturnsDefaultsOnMalformedJsonWithoutOverwritingFile() throws IOException {
-        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        Path file = tmpDir.resolve("medovnik-auth.json");
         String malformed = "{ this is not valid json";
         Files.writeString(file, malformed);
 

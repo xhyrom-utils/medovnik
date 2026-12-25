@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Config {
-    public static final String FILE_NAME = "medovnik-ipguard.json";
+    public static final String FILE_NAME = "medovnik-auth.json";
     public static final String PLACEHOLDER_API_KEY = "REPLACE_WITH_PLUGIN_API_KEY";
     public static final String DEFAULT_API_URL = "https://medovnik.example.sk/api/check";
     public static final String DEFAULT_SITE_URL = "https://medovnik.example.sk";
@@ -22,7 +22,7 @@ public final class Config {
     public static final int MIN_TIMEOUT_MS = 100;
     public static final int MAX_TIMEOUT_MS = 30000;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik IP Guard");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik Auth");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public final boolean enabled;

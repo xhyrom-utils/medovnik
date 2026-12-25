@@ -13,7 +13,7 @@ SESSION_SECRET=replace-with-at-least-32-character-random-string
 
 # TAJNÉ: aspoň 16 znakov. Ukážková hodnota nižšie je odmietnutá — nahraď ju skutočnou
 # hodnotou, napr. `openssl rand -hex 24`. Rovnakú hodnotu zadaj v
-# config/medovnik-ipguard.json ako apiKey.
+# config/medovnik-auth.json ako apiKey.
 PLUGIN_API_KEY=replace-with-at-least-16-character-key
 
 # Discord ID adminov (číslo účtu, 17–20 číslic), oddelené čiarkou.

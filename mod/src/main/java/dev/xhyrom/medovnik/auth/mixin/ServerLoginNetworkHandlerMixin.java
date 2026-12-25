@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard.mixin;
+package dev.xhyrom.medovnik.auth.mixin;
 
 import com.mojang.authlib.GameProfile;
 import java.net.InetAddress;
@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sk.medovnik.ipguard.CheckDecision;
-import sk.medovnik.ipguard.MedovnikIpGuard;
+import dev.xhyrom.medovnik.auth.CheckDecision;
+import dev.xhyrom.medovnik.auth.MedovnikAuth;
 
 @Mixin(ServerLoginNetworkHandler.class)
 public abstract class ServerLoginNetworkHandlerMixin {
@@ -34,7 +34,7 @@ public abstract class ServerLoginNetworkHandlerMixin {
                 ip = inet.getHostString();
             }
         }
-        CheckDecision decision = MedovnikIpGuard.check(profile.getName(), ip);
+        CheckDecision decision = MedovnikAuth.check(profile.getName(), ip);
         if (!decision.allow()) {
             this.disconnect(Text.literal(decision.message()));
             ci.cancel();

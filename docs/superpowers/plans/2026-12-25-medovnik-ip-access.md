@@ -1,5 +1,7 @@
 # Medovník IP Access Implementation Plan
 
+> **Post-implementation update:** the Fabric mod was later renamed to **Medovnik Auth** (mod id `medovnik_auth`, package `dev.xhyrom.medovnik.auth`, config `config/medovnik-auth.json`, mixin config `medovnik-auth.mixins.json`, jar `medovnik-auth-1.0.0.jar`) and its Gradle build was converted from Groovy to Kotlin DSL (`build.gradle.kts`, `settings.gradle.kts`). References to `medovnik-ipguard`, `sk.medovnik.ipguard`, and `MedovnikIpGuard` below describe the original plan names; see `README.md` for current names. The product UI and messages were later localized to English.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Postaviť web Medovník (Cloudflare Worker + D1 + statický pixel-art frontend) a Fabric 1.21.1 mod, ktorý pri logine overí IP hráča voči Workeru, takže kamaráti si po zmene IP aktualizujú vstup sami Discord loginom.

@@ -1,12 +1,12 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class MedovnikIpGuard implements ModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik IP Guard");
+public final class MedovnikAuth implements ModInitializer {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik Auth");
 
     private static volatile Config config;
     private static volatile CheckService checkService;
@@ -21,13 +21,13 @@ public final class MedovnikIpGuard implements ModInitializer {
         config = loaded;
         checkService = new CheckService(loaded);
         LOGGER.info(
-                "Medovník IP Guard initialized: enabled={}, apiUrl={}, failOpen={}, timeoutMs={}",
+                "Medovnik Auth initialized: enabled={}, apiUrl={}, failOpen={}, timeoutMs={}",
                 loaded.enabled,
                 loaded.apiUrl,
                 loaded.failOpen,
                 loaded.timeoutMs);
         if (!loaded.enabled) {
-            LOGGER.info("Medovník IP Guard is disabled; players will not be checked.");
+            LOGGER.info("Medovnik Auth is disabled; players will not be checked.");
         }
     }
 
@@ -55,7 +55,7 @@ public final class MedovnikIpGuard implements ModInitializer {
     private static CheckService ensureService() {
         CheckService service = checkService;
         if (service == null) {
-            synchronized (MedovnikIpGuard.class) {
+            synchronized (MedovnikAuth.class) {
                 service = checkService;
                 if (service == null) {
                     initialize();

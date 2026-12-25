@@ -1,4 +1,4 @@
-package sk.medovnik.ipguard;
+package dev.xhyrom.medovnik.auth;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class CheckService {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik IP Guard");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik Auth");
 
     private final Config config;
     private final HttpClient httpClient;
@@ -44,7 +44,7 @@ public final class CheckService {
         }
         if (!config.isUsable()) {
             LOGGER.error(
-                    "Medovník IP Guard is enabled but configuration is incomplete (apiUrl/apiKey); failOpen={}",
+                    "Medovnik Auth is enabled but configuration is incomplete (apiUrl/apiKey); failOpen={}",
                     config.failOpen);
             return failure(Messages.missingConfig());
         }

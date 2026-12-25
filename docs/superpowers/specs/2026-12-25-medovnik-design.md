@@ -92,7 +92,7 @@ Server beží na **Minecraft 1.21.1 / Fabric**. Web beží na Cloudflare (Worker
 ┌───────────────────────────────┴───────────────────────────────────────┐
 │  Fabric 1.21.1 server  „Medovník“                                     │
 │  • vanilla whitelist (ostáva)                                         │
-│  • mod medovnik-ipguard: mixin pred odoslaním login success           │
+│  • mod medovnik-auth: mixin pred odoslaním login success           │
 │    → allow / deny s dôvodom; deny = disconnect so slovenskou správou  │
 └───────────────────────────────────────────────────────────────────────┘
 ```
@@ -315,16 +315,16 @@ Kontrast: text na tmavom je `--icing-50`/`--icing-200`; na honey gombíkoch tmav
 - Zamietnutie `not_linked`: „Tento Minecraft nick nie je prepojený cez Medovník. Prihlás sa na {url}.“
 - Zamietnutie `no_ip`: „Pre nick {nick} ešte nemáme uloženú IP. Prihlás sa na {url} a aktualizuj si ju.“
 
-## 12. Fabric mod (`medovnik-ipguard`)
+## 12. Fabric mod (`Medovnik Auth` / `medovnik-auth`)
 
-- `fabric.mod.json`: id `medovnik_ipguard`, environment `server`, depends `fabricloader`, `minecraft ~1.21.1`, `java >=21`. Fabric API nie je nutné (mixin stačí); ak by bol potrebný, patrí do dependencies.
+- `fabric.mod.json`: id `medovnik_auth`, name `Medovnik Auth`, package `dev.xhyrom.medovnik.auth` (mixin `dev.xhyrom.medovnik.auth.mixin`), environment `server`, depends `fabricloader`, `minecraft ~1.21.1`, `java >=21`. Fabric API nie je nutné (mixin stačí); ak by bol potrebný, patrí do dependencies.
 - Mixin `ServerLoginNetworkHandlerMixin` (Yarn 1.21.1+build.3):
   - `@Inject(method = "sendSuccessPacket", at = @At("HEAD"), cancellable = true)` s parametrom `GameProfile profile`.
   - V try/catch: `CheckService.check(profile.getName(), connection.getAddress())`. Ak `allow == false` (alebo chyba a `!failOpen`), `disconnect(Text.literal(message))` a `ci.cancel()`.
   - Beží na Netty vlákne loginu, nie na hlavnom serverovom vlákne; HTTP volanie je synchrónne s timeoutom (predvolene 2500 ms connect + 3500 ms request). Pri malom počte hráčov je blokovanie pri logine prijateľné.
   - `connection` je package-private v `ServerLoginNetworkHandler` (mixin `@Shadow`), adresa = `connection.getAddress().getAddress().getHostAddress()`; pre `InetSocketAddress` s unresolved prípadom ošetriť.
   - Poznámka pre implementátora: presný názov a signatúra metódy sa overia proti Yarn 1.21.1+build.3 po prvom Loom rune; `sendSuccessPacket` je private a je volaná z `tickVerify`/`tick` po úspešnom logine. Ak by v 1.21.1 chýbala, alternatíva je mixin na `PlayerManager#onPlayerConnect` pred pridaním hráča.
-- Konfigurácia `config/medovnik-ipguard.json` (Gson, vytvorí sa s defaultmi pri prvom štarte):
+- Konfigurácia `config/medovnik-auth.json` (Gson, vytvorí sa s defaultmi pri prvom štarte):
   ```json
   {
     "enabled": true,
@@ -341,7 +341,7 @@ Kontrast: text na tmavom je `--icing-50`/`--icing-200`; na honey gombíkoch tmav
   - `not_linked`, `no_ip`, `ip_mismatch` podľa sekcie 11 s `{nick}` a `{url}` (bez trailing slash).
   - `unavailable`: „Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.“
   - `disabled`: žiadny zásah.
-- Normalizácia IP a porovnanie `/64` žijú výhradne vo Workeri; mod posiela adresu tak, ako ju vidí (`getHostAddress()`), a spolieha sa na rozhodnutie API. Testy: JUnit pre `Config`, výber hlášky (`Messages`), parsovanie odpovedí a HTTP klienta (`CheckService`) cez `com.sun.net.httpserver.HttpServer` z JDK (bez ďalšej závislosti) — allow, `not_linked`, `no_ip`, `ip_mismatch`, 401, 500, timeout, neplatný JSON, `failOpen` a hlavičky requestu. Finálny `./gradlew build` musí prejsť. Nasadenie: skopírovať `build/libs/medovnik-ipguard-<ver>.jar` do `mods/` na serveri, pridať config, reštartovať. Odporúčanie: pred nasadením odstrániť/disable pôvodný IP whitelist mod, aby nekolidoval; vanilla whitelist nechať zapnutý.
+- Normalizácia IP a porovnanie `/64` žijú výhradne vo Workeri; mod posiela adresu tak, ako ju vidí (`getHostAddress()`), a spolieha sa na rozhodnutie API. Testy: JUnit pre `Config`, výber hlášky (`Messages`), parsovanie odpovedí a HTTP klienta (`CheckService`) cez `com.sun.net.httpserver.HttpServer` z JDK (bez ďalšej závislosti) — allow, `not_linked`, `no_ip`, `ip_mismatch`, 401, 500, timeout, neplatný JSON, `failOpen` a hlavičky requestu. Finálny `./gradlew build` musí prejsť. Nasadenie: skopírovať `build/libs/medovnik-auth-<ver>.jar` do `mods/` na serveri, pridať config, reštartovať. Odporúčanie: pred nasadením odstrániť/disable pôvodný IP whitelist mod, aby nekolidoval; vanilla whitelist nechať zapnutý.
 
 ## 13. Konfigurácia a nasadenie
 
