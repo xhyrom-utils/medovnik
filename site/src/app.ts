@@ -9,6 +9,14 @@ import { registerCheckRoutes } from "./routes/check";
 const CONFIG_ERROR_MESSAGE = "Server nie je správne nakonfigurovaný. Ozvi sa adminovi.";
 const SERVER_ERROR_MESSAGE = "Niečo sa pokazilo. Skús to znova.";
 const NOT_FOUND_MESSAGE = "Táto adresa neexistuje.";
+const HTML_SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy":
+    "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; style-src 'self'; script-src 'self'; connect-src 'self' https://api4.ipify.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+};
 
 function isJsonRoute(pathname: string): boolean {
   return (
@@ -45,10 +53,15 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
       const page = await c.env.ASSETS.fetch(new URL("/404.html", c.req.url));
       if (page.ok) {
         const html = await page.text();
-        return new Response(html, {
-          status: 404,
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-        });
+        const headers = new Headers(page.headers);
+        // The body is recreated from decoded text, so asset framing headers no longer apply.
+        headers.delete("Content-Encoding");
+        headers.delete("Content-Length");
+        for (const [name, value] of Object.entries(HTML_SECURITY_HEADERS)) {
+          headers.set(name, value);
+        }
+        headers.set("Content-Type", "text/html; charset=utf-8");
+        return new Response(html, { status: 404, headers });
       }
     } catch {
       // Fall through to the minimal plain-text response.

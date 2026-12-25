@@ -52,6 +52,19 @@ function requireString(value: unknown, name: string): string {
   return result;
 }
 
+function isPlaceholderSecret(value: string): boolean {
+  const lower = value.toLowerCase();
+  return lower.startsWith("replace-with-") || lower.startsWith("replace_with_");
+}
+
+function rejectPlaceholderSecret(value: string, name: string, example: string): void {
+  if (isPlaceholderSecret(value)) {
+    throw new ConfigError(
+      `${name} obsahuje ukážkovú hodnotu. Vygeneruj skutočné tajomstvo (napr. ${example}).`,
+    );
+  }
+}
+
 function parseServerPort(raw: unknown): number | null | typeof INVALID_PORT {
   const value = trimString(raw);
   if (value === "") return null;
@@ -68,11 +81,13 @@ export function readConfig(env: Env): AppConfig {
   const discordClientSecret = requireString(env.DISCORD_CLIENT_SECRET, "DISCORD_CLIENT_SECRET");
 
   const sessionSecret = requireString(env.SESSION_SECRET, "SESSION_SECRET");
+  rejectPlaceholderSecret(sessionSecret, "SESSION_SECRET", "openssl rand -hex 32");
   if (sessionSecret.length < SESSION_SECRET_MIN_LENGTH) {
     throw new ConfigError(`SESSION_SECRET musí mať aspoň ${SESSION_SECRET_MIN_LENGTH} znakov.`);
   }
 
   const pluginApiKey = requireString(env.PLUGIN_API_KEY, "PLUGIN_API_KEY");
+  rejectPlaceholderSecret(pluginApiKey, "PLUGIN_API_KEY", "openssl rand -hex 24");
   if (pluginApiKey.length < PLUGIN_API_KEY_MIN_LENGTH) {
     throw new ConfigError(`PLUGIN_API_KEY musí mať aspoň ${PLUGIN_API_KEY_MIN_LENGTH} znakov.`);
   }
