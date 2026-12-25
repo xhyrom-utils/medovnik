@@ -36,10 +36,22 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
   registerAdminRoutes(app, d);
   registerCheckRoutes(app);
 
-  app.notFound((c) => {
+  app.notFound(async (c) => {
     if (isJsonRoute(new URL(c.req.url).pathname)) {
       c.header("Cache-Control", "no-store");
       return c.json({ error: "not_found", message: NOT_FOUND_MESSAGE }, 404);
+    }
+    try {
+      const page = await c.env.ASSETS.fetch(new URL("/404.html", c.req.url));
+      if (page.ok) {
+        const html = await page.text();
+        return new Response(html, {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
+      }
+    } catch {
+      // Fall through to the minimal plain-text response.
     }
     return c.text("Not Found", 404);
   });

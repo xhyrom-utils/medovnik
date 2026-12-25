@@ -132,6 +132,19 @@ function initialAvatar(user, extraClass) {
   return span;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+export function createIcon(pathData, { viewBox = "0 0 16 16", className = "" } = {}) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("aria-hidden", "true");
+  if (className) svg.setAttribute("class", className);
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", pathData);
+  svg.appendChild(path);
+  return svg;
+}
+
 export function createAvatar(user, extraClass = "") {
   const avatarUrl = user && typeof user.avatarUrl === "string" ? user.avatarUrl.trim() : "";
   if (!avatarUrl) return initialAvatar(user, extraClass);

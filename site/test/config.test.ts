@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ConfigError,
   publicConfig,
@@ -32,6 +32,44 @@ describe("unknown API/auth routes", () => {
       expect(res.headers.get("Cache-Control")).toBe("no-store");
       expect(await res.json()).toEqual({ error: "not_found", message: expect.any(String) });
     }
+  });
+});
+
+describe("unknown site routes", () => {
+  it("serves the HTML 404 page with status 404", async () => {
+    const app = makeApp();
+    const html = "<!doctype html><html lang=\"sk\"><body>Stránka neexistuje</body></html>";
+    const fetchAsset = vi.fn(async (input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.endsWith("/404.html")) {
+        return new Response(html, { status: 200, headers: { "Content-Type": "text/html" } });
+      }
+      return new Response("missing", { status: 404 });
+    });
+    const res = await app.request(
+      `${BASE}/neexistujuca-stranka`,
+      {},
+      { ...env, ASSETS: { fetch: fetchAsset } as unknown as Fetcher },
+    );
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    expect(await res.text()).toBe(html);
+    expect(fetchAsset).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to plain text when the 404 asset cannot be fetched", async () => {
+    const app = makeApp();
+    const fetchAsset = vi.fn(async () => {
+      throw new Error("asset unavailable");
+    });
+    const res = await app.request(
+      `${BASE}/neexistujuca-stranka`,
+      {},
+      { ...env, ASSETS: { fetch: fetchAsset } as unknown as Fetcher },
+    );
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("Not Found");
   });
 });
 
