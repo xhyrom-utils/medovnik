@@ -44,7 +44,8 @@ The IP check runs on the server and vanilla clients need no extra installation. 
 ## Repository layout
 
 ```
-site/                       Cloudflare Worker + static site + tests
+.github/                    CI for site + mod, Dependabot updates
+site/                       Cloudflare Worker + static site (npm workspace) + tests
   src/                      Hono app (TypeScript): env/config, session, IP normalization, db, auth, routes
     routes/                 auth.ts, account.ts, admin.ts, check.ts
   public/                   static assets (no build step): index.html, app.html, admin.html, 404.html
@@ -73,24 +74,30 @@ mod/                        Fabric 1.21.1 server mod (Gradle Kotlin DSL + Yarn m
   src/test/                 JUnit 5 tests (Messages, Config, CheckService, KickText)
   licenses/                 ZXING-APACHE-2.0.txt (bundled QR generator)
   build.gradle.kts, gradle.properties, settings.gradle.kts, gradlew
-docs/superpowers/           approved spec and implementation plan
+package.json, package-lock.json  root npm workspace + orchestration scripts
+Makefile                    short aliases (make test, make build, make dev, make art, ...)
+.editorconfig, .gitattributes, .nvmrc  editor, Git and Node conventions
+LICENSE                     MIT
 README.md
 ```
 
-## Local site setup
+This is a polyglot monorepo: `site/` is an npm workspace (Cloudflare Worker + TypeScript + Vitest) and `mod/` is a Gradle Kotlin DSL project (Fabric 1.21.1 + Java 21 + JUnit). Root scripts and the Makefile run the same checks across both without changing directories.
 
-Requirements: **Node.js 24.x** and npm (developed and tested on Node 24.22.1). No frontend build tool is needed.
+## Local setup
+
+Requirements: **Node.js 24.x** and npm (developed and tested on Node 24.22.1); **JDK 21** only if you also build the mod. No frontend build tool is needed.
+
+From the repository root:
 
 ```bash
-cd site
 npm install
-cp .dev.vars.example .dev.vars
-# edit .dev.vars: Discord client ID/secret, admin Discord ID(s), generated secrets
+cp site/.dev.vars.example site/.dev.vars
+# edit site/.dev.vars: Discord client ID/secret, admin Discord ID(s), generated secrets
 npm run db:migrate:local
 npm run dev
 ```
 
-Open <http://localhost:8787>. `npm run dev` runs `wrangler dev` on port 8787 with the local D1 database in `site/.wrangler/state` (gitignored).
+Open <http://localhost:8787>. `npm run dev` runs the `dev` script of the `site` workspace (`wrangler dev` on port 8787) with the local D1 database in `site/.wrangler/state` (gitignored). For a clean install use `npm ci`; `make install`, `make dev`, `make test`, `make build` are available as short aliases. The site commands also still work when run directly inside `site/`.
 
 ### `.dev.vars`
 
@@ -275,19 +282,25 @@ How the check works (actual implementation):
 
 ## Tests and checks
 
-```bash
-cd site
-npm run typecheck
-npm test
-npm run build
-```
+From the repository root:
 
 ```bash
-cd mod
-./gradlew test build --console=plain
+npm run typecheck        # site TypeScript (tsc --noEmit)
+npm test                 # site Vitest suite + mod JUnit suite
+npm run build            # site Wrangler dry-run bundle + mod jar build
+npm run check            # typecheck + test + build
 ```
 
-`npm run art` regenerates the 8 SVG assets in `site/public/assets/art` from `scripts/generate-art.mjs`. `npm run build` in `site/` is a Wrangler dry-run bundle (`--outdir dist`), not a deploy. `npm run dev:session -- --uid ...` is equivalent to `node scripts/dev-session.mjs ...`.
+Individual targets:
+
+```bash
+npm run test:site        # or: make test-site
+npm run test:mod         # or: make test-mod   (cd mod && ./gradlew test)
+npm run build:site       # or: make build-site (Wrangler deploy --dry-run)
+npm run build:mod        # or: make build-mod  (cd mod && ./gradlew build)
+```
+
+`npm run art` regenerates the 8 SVG assets in `site/public/assets/art` via the `site` workspace. `npm run build:site` is a Wrangler dry-run bundle (`--outdir dist`), not a deploy; use `npm run deploy:site` to deploy. `npm run dev:session -w site -- --uid ...` is equivalent to `node site/scripts/dev-session.mjs ...`.
 
 ## Security and privacy
 

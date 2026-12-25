@@ -9,3 +9,4 @@ mod/run/
 *.log
 .DS_Store
 !mod/gradle/wrapper/gradle-wrapper.jar
+/docs/
