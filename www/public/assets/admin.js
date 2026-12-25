@@ -4,6 +4,7 @@ import {
   bindLogout,
   createAvatar,
   createIcon,
+  createPlayerHead,
   formatRelative,
 } from "./common.js";
 
@@ -375,7 +376,8 @@ function renderAdmin(me) {
     const who = el("div", "player__who");
     who.setAttribute("role", "cell");
     who.appendChild(
-      createAvatar(
+      createPlayerHead(
+        player.mcName,
         {
           id: player.discordId,
           displayName: player.mcName,

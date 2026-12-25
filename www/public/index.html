@@ -112,6 +112,24 @@
     </div>
   </section>
 
+  <section class="players-public" id="players" aria-labelledby="players-title">
+    <div class="container">
+      <div class="players-public__head">
+        <div>
+          <h2 class="h2" id="players-title">Players</h2>
+          <p class="players-public__intro">Everyone who can join Medovník. The little dot shows who is online right now.</p>
+        </div>
+        <p class="server-pill" id="server-pill" data-state="loading" role="status" aria-live="polite">
+          <span class="server-pill__dot" aria-hidden="true"></span>
+          <span id="server-pill-text">Checking the server…</span>
+        </p>
+      </div>
+      <ul class="roster" id="players-list" aria-busy="true">
+        <li class="roster__empty">Checking the server…</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="faq" aria-labelledby="faq-title">
     <div class="container faq__grid">
       <div class="faq__aside">

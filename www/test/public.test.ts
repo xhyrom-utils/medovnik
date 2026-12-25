@@ -1,0 +1,272 @@
+import { env } from "cloudflare:test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createPlayer } from "../src/db";
+import type { Env } from "../src/env";
+import { BASE, FRIEND_ID, OTHER_ID, makeApp, resetPlayers } from "./helpers";
+
+const SEED_NOW = "2026-01-01T00:00:00.000Z";
+const ZOMBIE_ID = "400000000000000004";
+const STATUS_URL = "https://api.mcstatus.io/v2/status/java/mc.example.test";
+const UUID = "069a79f444e94726a5befca90e38aaf5";
+
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function upstreamFetch(handler: (url: string) => Response | undefined) {
+  return vi.fn<typeof fetch>(async (input) => handler(requestUrl(input)) ?? new Response("not found", { status: 404 }));
+}
+
+function onlineStatus(overrides: Record<string, unknown> = {}) {
+  return {
+    online: true,
+    players: {
+      online: 2,
+      max: 20,
+      list: [{ name_clean: "Steve" }, { name_clean: "Creeper" }],
+    },
+    version: { name_clean: "Fabric 1.21.1" },
+    ...overrides,
+  };
+}
+
+async function seedPlayers() {
+  await createPlayer(env.DB, { mcName: "Steve", discordId: FRIEND_ID, ipv4: "192.168.1.10", now: SEED_NOW });
+  await createPlayer(env.DB, { mcName: "Creeper", discordId: OTHER_ID, ipv4: "192.168.1.42", now: SEED_NOW });
+  await createPlayer(env.DB, { mcName: "Zombie", discordId: ZOMBIE_ID, ipv4: "10.0.0.23", now: SEED_NOW });
+}
+
+interface PlayersBody {
+  players: Array<{ mcName: string; online: boolean }>;
+  status: { online: boolean; playersOnline: number; playersMax: number; version: string | null };
+}
+
+beforeEach(async () => {
+  await resetPlayers(env.DB);
+});
+
+describe("GET /api/players", () => {
+  it("returns public usernames with online state from the server status sample", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/players`, {}, env);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const body = (await res.json()) as PlayersBody;
+    expect(body).toEqual({
+      players: [
+        { mcName: "Creeper", online: true },
+        { mcName: "Steve", online: true },
+        { mcName: "Zombie", online: false },
+      ],
+      status: { online: true, playersOnline: 2, playersMax: 20, version: "Fabric 1.21.1" },
+    });
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain("192.168.");
+    expect(raw).not.toContain(FRIEND_ID);
+    expect(raw).not.toContain("discord");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(STATUS_URL);
+  });
+
+  it("matches sample names case-insensitively and strips formatting codes", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch((url) =>
+      url === STATUS_URL
+        ? jsonResponse(
+            onlineStatus({
+              players: { online: 3, max: 20, list: [{ name_clean: "§aSTEVE" }, { name_clean: "Zombie" }] },
+            }),
+          )
+        : undefined,
+    );
+    const app = makeApp({ fetch: fetchMock });
+
+    const body = (await (await app.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+
+    expect(body.players).toEqual([
+      { mcName: "Creeper", online: false },
+      { mcName: "Steve", online: true },
+      { mcName: "Zombie", online: true },
+    ]);
+  });
+
+  it("reports everyone offline while keeping the player list when the server is offline", async () => {
+    await seedPlayers();
+    const app = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined)),
+    });
+
+    const res = await app.request(`${BASE}/api/players`, {}, env);
+    const body = (await res.json()) as PlayersBody;
+
+    expect(res.status).toBe(200);
+    expect(body.status).toEqual({ online: false, playersOnline: 0, playersMax: 0, version: null });
+    expect(body.players.every((player) => player.online === false)).toBe(true);
+  });
+
+  it("degrades to an offline status when the status API fails or returns a bad payload", async () => {
+    await seedPlayers();
+    const failing = makeApp({
+      fetch: vi.fn<typeof fetch>(async () => {
+        throw new Error("network down");
+      }),
+    });
+    const failingBody = (await (await failing.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    expect(failingBody.status.online).toBe(false);
+    expect(failingBody.players).toHaveLength(3);
+
+    const badPayload = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("not json", { status: 200 }) : undefined)),
+    });
+    const badBody = (await (await badPayload.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    expect(badBody.status.online).toBe(false);
+    expect(badBody.players.every((player) => player.online === false)).toBe(true);
+
+    const serverError = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("boom", { status: 502 }) : undefined)),
+    });
+    const errorRes = await serverError.request(`${BASE}/api/players`, {}, env);
+    expect(errorRes.status).toBe(200);
+    expect(((await errorRes.json()) as PlayersBody).status.online).toBe(false);
+  });
+
+  it("uses a custom server port when configured", async () => {
+    const fetchMock = upstreamFetch((url) => (url.startsWith(STATUS_URL) ? jsonResponse({ online: false }) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+    const customEnv = { ...env, MC_SERVER_PORT: "25566" } as Env;
+
+    await app.request(`${BASE}/api/players`, {}, customEnv);
+
+    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(`${STATUS_URL}?port=25566`);
+  });
+
+  it("does not call the status API when no server address is configured", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+    const noServer = { ...env, MC_SERVER_ADDRESS: "" } as Env;
+
+    const res = await app.request(`${BASE}/api/players`, {}, noServer);
+    const body = (await res.json()) as PlayersBody;
+
+    expect(res.status).toBe(200);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(body.status.online).toBe(false);
+    expect(body.players).toEqual([
+      { mcName: "Creeper", online: false },
+      { mcName: "Steve", online: false },
+      { mcName: "Zombie", online: false },
+    ]);
+  });
+
+  it("returns an empty list when no players are linked", async () => {
+    const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+    const body = (await (await app.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    expect(body.players).toEqual([]);
+  });
+});
+
+describe("GET /api/avatar/:mcName", () => {
+  const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  function avatarFetch(handler: (url: string) => Response | undefined) {
+    return upstreamFetch(handler);
+  }
+
+  it("proxies the skin head from Mojang + Crafatar with long cache headers", async () => {
+    const fetchMock = avatarFetch((url) => {
+      if (url === `https://api.mojang.com/users/profiles/minecraft/Notch`) {
+        return jsonResponse({ id: UUID, name: "Notch" });
+      }
+      if (url === `https://crafatar.com/avatars/${UUID}?size=64&overlay`) {
+        return new Response(PNG_BYTES, { status: 200, headers: { "Content-Type": "image/png" } });
+      }
+      return undefined;
+    });
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/avatar/Notch`, {}, env);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/png");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400, immutable");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG_BYTES);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe("https://api.mojang.com/users/profiles/minecraft/Notch");
+    expect(requestUrl(fetchMock.mock.calls[1]![0])).toBe(
+      `https://crafatar.com/avatars/${UUID}?size=64&overlay`,
+    );
+  });
+
+  it("returns 404 for a username without a premium profile and skips Crafatar", async () => {
+    const fetchMock = avatarFetch((url) =>
+      url.startsWith("https://api.mojang.com/") ? new Response(null, { status: 404 }) : undefined,
+    );
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/avatar/NotARealPlayer`, {}, env);
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects invalid usernames without calling upstream services", async () => {
+    const fetchMock = avatarFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/avatar/bad-name`, {}, env);
+
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 when Mojang returns an invalid uuid or Crafatar fails", async () => {
+    const badUuid = makeApp({
+      fetch: avatarFetch((url) =>
+        url.startsWith("https://api.mojang.com/") ? jsonResponse({ id: "not-a-uuid" }) : undefined,
+      ),
+    });
+    expect((await badUuid.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+
+    const crafatarDown = makeApp({
+      fetch: avatarFetch((url) => {
+        if (url.startsWith("https://api.mojang.com/")) return jsonResponse({ id: UUID });
+        if (url.startsWith("https://crafatar.com/")) return new Response("nope", { status: 503 });
+        return undefined;
+      }),
+    });
+    expect((await crafatarDown.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+
+    const htmlInsteadOfImage = makeApp({
+      fetch: avatarFetch((url) => {
+        if (url.startsWith("https://api.mojang.com/")) return jsonResponse({ id: UUID });
+        if (url.startsWith("https://crafatar.com/")) {
+          return new Response("<html>rate limited</html>", { status: 200, headers: { "Content-Type": "text/html" } });
+        }
+        return undefined;
+      }),
+    });
+    expect((await htmlInsteadOfImage.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+
+    const throwing = makeApp({
+      fetch: vi.fn<typeof fetch>(async () => {
+        throw new Error("offline");
+      }),
+    });
+    expect((await throwing.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+  });
+});

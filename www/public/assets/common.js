@@ -164,6 +164,29 @@ export function createAvatar(user, extraClass = "") {
   return img;
 }
 
+/**
+ * Minecraft skin head (via the same-origin /api/avatar proxy) with graceful fallbacks:
+ * missing premium profile -> Discord avatar (if any) -> coloured initial.
+ */
+export function createPlayerHead(mcName, fallbackUser = {}, extraClass = "") {
+  const name = typeof mcName === "string" ? mcName.trim() : "";
+  if (!name) return createAvatar(fallbackUser, extraClass);
+  const img = document.createElement("img");
+  img.className = withExtra("avatar avatar--img avatar--head", extraClass);
+  img.src = `/api/avatar/${encodeURIComponent(name)}`;
+  img.alt = "";
+  img.width = 64;
+  img.height = 64;
+  img.addEventListener(
+    "error",
+    () => {
+      img.replaceWith(createAvatar(fallbackUser, extraClass));
+    },
+    { once: true },
+  );
+  return img;
+}
+
 export function bindLogout(root = document) {
   root.addEventListener("click", async (event) => {
     const target = event.target instanceof Element ? event.target.closest("[data-logout]") : null;

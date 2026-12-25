@@ -4,6 +4,7 @@ import {
   copyText,
   createAvatar,
   createIcon,
+  createPlayerHead,
   formatRelative,
   toast,
 } from "./common.js";
@@ -331,7 +332,7 @@ function renderLinked(me) {
 
   const top = el("div", "pass__top");
   const who = el("div", "pass__who");
-  who.appendChild(createAvatar(user, "pass__avatar"));
+  who.appendChild(createPlayerHead(linked.mcName, user, "pass__avatar"));
   const whoText = el("div");
   whoText.appendChild(el("span", "field-label", "Minecraft Username"));
   whoText.appendChild(el("p", "pass__nick", linked.mcName));

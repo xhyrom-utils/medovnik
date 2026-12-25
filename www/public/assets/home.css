@@ -143,3 +143,43 @@
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
+
+/* ---------- public players roster ---------- */
+.players-public{position:relative;background:var(--dough-950);padding:88px 0 18px}
+.players-public__head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:30px}
+.players-public .h2{color:var(--icing-50);text-shadow:4px 4px 0 #5e2f15}
+.players-public__intro{margin:14px 0 0;max-width:48ch;color:var(--icing-200);font-size:1.04rem;line-height:1.6}
+.server-pill{display:inline-flex;align-items:center;gap:10px;flex:none;margin:0;padding:11px 14px;background:var(--dough-900);border:2px solid rgba(255,246,230,.2);color:var(--icing-100);font-weight:650;font-size:.92rem;line-height:1;white-space:nowrap}
+.server-pill__dot{width:9px;height:9px;background:var(--icing-300);flex:none}
+.server-pill[data-state="online"]{border-color:rgba(143,211,176,.5);color:var(--mint-400)}
+.server-pill[data-state="online"] .server-pill__dot{background:var(--mint-400);box-shadow:0 0 0 3px rgba(143,211,176,.16)}
+.server-pill[data-state="offline"]{border-color:rgba(240,138,144,.35);color:var(--poppy-300)}
+.server-pill[data-state="offline"] .server-pill__dot{background:var(--poppy-300)}
+.server-pill[data-state="error"]{border-color:rgba(255,200,92,.35);color:var(--honey-300)}
+.server-pill[data-state="error"] .server-pill__dot{background:var(--honey-300)}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none;margin:0;padding:0;border-top:2px dashed rgba(255,246,230,.2)}
+.roster__player{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:2px dashed rgba(255,246,230,.16);min-width:0}
+.roster__player .roster__avatar{width:40px;height:40px;border-width:2px;box-shadow:2px 2px 0 var(--ink);font-size:1.2rem;padding-top:0}
+.roster__name{min-width:0;font-family:var(--font-display);font-weight:600;font-size:1.28rem;line-height:1.1;color:var(--icing-50);overflow-wrap:anywhere}
+.roster__state{display:inline-flex;align-items:center;gap:7px;margin-left:auto;flex:none;font-size:.84rem;font-weight:650;line-height:1;color:var(--icing-300)}
+.roster__dot{width:8px;height:8px;background:#8a7561;flex:none}
+.roster__player.is-online .roster__state{color:var(--mint-400)}
+.roster__player.is-online .roster__dot{background:var(--mint-400);box-shadow:0 0 0 3px rgba(143,211,176,.15)}
+.roster__empty{grid-column:1 / -1;padding:24px 2px;margin:0;color:var(--icing-300);font-size:1rem;font-weight:500;border-bottom:2px dashed rgba(255,246,230,.16)}
+.players-public + .faq{padding-top:64px}
+@media (max-width:1040px){
+  .players-public{padding-top:72px}
+  .players-public__head{flex-direction:column;align-items:flex-start;gap:18px}
+  .roster{gap:0 28px}
+  .players-public + .faq{padding-top:54px}
+}
+@media (max-width:700px){
+  .players-public{padding:58px 0 8px}
+  .players-public__intro{font-size:1rem}
+  .roster{grid-template-columns:1fr}
+  .roster__player{padding:12px 2px}
+  .roster__player .roster__avatar{width:38px;height:38px;font-size:1.15rem}
+  .roster__name{font-size:1.2rem}
+  .server-pill{font-size:.86rem;padding:10px 12px}
+  .players-public + .faq{padding-top:46px}
+}

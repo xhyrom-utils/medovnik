@@ -5,6 +5,7 @@ import { registerAccountRoutes } from "./routes/account";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerAuthRoutes } from "./routes/auth";
 import { registerCheckRoutes } from "./routes/check";
+import { registerPublicRoutes } from "./routes/public";
 
 const CONFIG_ERROR_MESSAGE = "The server isn't configured correctly. Please contact the admin.";
 const SERVER_ERROR_MESSAGE = "Something went wrong. Please try again.";
@@ -34,6 +35,8 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
 
   app.use("/api/*", async (c, next) => {
     await next();
+    // Player head images are immutable per username and cached by browsers/CDN.
+    if (c.req.path.startsWith("/api/avatar/")) return;
     c.header("Cache-Control", "no-store");
   });
 
@@ -49,6 +52,7 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
   registerAccountRoutes(app, d);
   registerAdminRoutes(app, d);
   registerCheckRoutes(app);
+  registerPublicRoutes(app, d);
 
   app.notFound(async (c) => {
     if (isJsonRoute(new URL(c.req.url).pathname)) {
