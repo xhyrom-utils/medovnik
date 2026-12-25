@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "medovnik_ipguard",
+  "version": "${version}",
+  "name": "Medovník IP Guard",
+  "description": "Server-side IP access guard for the Medovník private Minecraft server.",
+  "authors": [
+    "Medovník"
+  ],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "sk.medovnik.ipguard.MedovnikIpGuard"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

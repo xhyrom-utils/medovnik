@@ -1,0 +1,107 @@
+package sk.medovnik.ipguard;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ConfigTest {
+    @TempDir
+    Path tmpDir;
+
+    @Test
+    void defaultsMatchSpecificationAndAreNotUsable() {
+        Config config = Config.defaults();
+
+        assertTrue(config.enabled);
+        assertFalse(config.failOpen);
+        assertEquals(3000, config.timeoutMs);
+        assertEquals("https://medovnik.example.sk", config.siteUrl);
+        assertEquals("https://medovnik.example.sk/api/check", config.apiUrl);
+        assertEquals("REPLACE_WITH_PLUGIN_API_KEY", config.apiKey);
+        assertFalse(config.isUsable());
+    }
+
+    @Test
+    void loadOrCreateCreatesDefaultFileAndReturnsDefaults() throws IOException {
+        Config config = Config.loadOrCreate(tmpDir);
+
+        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        assertTrue(Files.exists(file));
+        String written = Files.readString(file);
+        assertTrue(written.contains("medovnik.example.sk/api/check"));
+        assertTrue(written.contains("REPLACE_WITH_PLUGIN_API_KEY"));
+        assertTrue(written.contains("\"failOpen\": false"));
+
+        assertTrue(config.enabled);
+        assertFalse(config.failOpen);
+        assertEquals(3000, config.timeoutMs);
+        assertEquals("https://medovnik.example.sk", config.siteUrl);
+        assertFalse(config.isUsable());
+        assertEquals(Config.defaults(), config);
+    }
+
+    @Test
+    void loadOrCreateReadsValuesAndNormalizesSiteUrl() throws IOException {
+        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        Files.writeString(file, """
+                {
+                  "enabled": false,
+                  "apiUrl": "https://x.test/api/check",
+                  "apiKey": "k",
+                  "siteUrl": "https://x.test/",
+                  "timeoutMs": 1500,
+                  "failOpen": true
+                }
+                """);
+
+        Config config = Config.loadOrCreate(tmpDir);
+
+        assertFalse(config.enabled);
+        assertTrue(config.failOpen);
+        assertEquals(1500, config.timeoutMs);
+        assertEquals("https://x.test/api/check", config.apiUrl);
+        assertEquals("k", config.apiKey);
+        assertEquals("https://x.test", config.siteUrl);
+        assertFalse(config.isUsable());
+    }
+
+    @Test
+    void loadOrCreateReturnsDefaultsOnMalformedJsonWithoutOverwritingFile() throws IOException {
+        Path file = tmpDir.resolve("medovnik-ipguard.json");
+        String malformed = "{ this is not valid json";
+        Files.writeString(file, malformed);
+
+        Config config = Config.loadOrCreate(tmpDir);
+
+        assertEquals(Config.defaults(), config);
+        assertEquals(malformed, Files.readString(file));
+    }
+
+    @Test
+    void isUsableRequiresEnabledAndRealApiUrlAndKey() {
+        assertTrue(new Config(true, "https://x.test/api/check", "real-key", "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(false, "https://x.test/api/check", "real-key", "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(true, "", "real-key", "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(true, null, "real-key", "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(true, "https://x.test/api/check", "", "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(true, "https://x.test/api/check", null, "https://x.test", 3000, false).isUsable());
+        assertFalse(new Config(true, "https://x.test/api/check", "REPLACE_WITH_PLUGIN_API_KEY", "https://x.test", 3000, false).isUsable());
+    }
+
+    @Test
+    void constructorNormalizesTrailingSlashesAndInvalidTimeout() {
+        assertEquals(
+                "https://x.test",
+                new Config(true, "https://x.test/api/check", "key", "https://x.test///", 3000, false).siteUrl);
+        assertEquals(3000, new Config(true, "https://x.test/api/check", "key", "https://x.test", 0, false).timeoutMs);
+        assertEquals(3000, new Config(true, "https://x.test/api/check", "key", "https://x.test", -5, false).timeoutMs);
+        assertEquals(100, new Config(true, "https://x.test/api/check", "key", "https://x.test", 1, false).timeoutMs);
+        assertEquals(30000, new Config(true, "https://x.test/api/check", "key", "https://x.test", 999_999, false).timeoutMs);
+    }
+}
