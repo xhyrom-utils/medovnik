@@ -1,0 +1,72 @@
+import { env } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import {
+  ConfigError,
+  publicConfig,
+  publicConfigFromEnv,
+  readConfig,
+  type Env,
+} from "../src/env";
+import { BASE, makeApp } from "./helpers";
+
+describe("GET /api/config", () => {
+  it("returns the public configuration with no-store caching", async () => {
+    const app = makeApp();
+    const res = await app.request(`${BASE}/api/config`, {}, env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({
+      serverAddress: "mc.example.test",
+      serverPort: null,
+      ipv4LookupUrl: "https://api4.ipify.org?format=json",
+    });
+  });
+});
+
+describe("unknown API/auth routes", () => {
+  it("returns JSON not_found with no-store caching", async () => {
+    const app = makeApp();
+    for (const path of ["/api/missing", "/auth/missing"]) {
+      const res = await app.request(`${BASE}${path}`, {}, env);
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(await res.json()).toEqual({ error: "not_found", message: expect.any(String) });
+    }
+  });
+});
+
+describe("readConfig", () => {
+  it("throws ConfigError when SESSION_SECRET is shorter than 32 characters", () => {
+    expect(() => readConfig({ ...env, SESSION_SECRET: "short" })).toThrow(ConfigError);
+    expect(() => readConfig({ ...env, SESSION_SECRET: "short" })).toThrow(/SESSION_SECRET/);
+  });
+
+  it("hides default server port 25565 and exposes custom ports", () => {
+    expect(publicConfig(readConfig({ ...env, MC_SERVER_PORT: "25565" })).serverPort).toBeNull();
+    expect(publicConfig(readConfig({ ...env, MC_SERVER_PORT: "25566" })).serverPort).toBe(25566);
+  });
+
+  it("rejects invalid ports", () => {
+    expect(() => readConfig({ ...env, MC_SERVER_PORT: "0" })).toThrow(ConfigError);
+    expect(() => readConfig({ ...env, MC_SERVER_PORT: "70000" })).toThrow(ConfigError);
+    expect(() => readConfig({ ...env, MC_SERVER_PORT: "abc" })).toThrow(ConfigError);
+  });
+});
+
+describe("publicConfigFromEnv", () => {
+  it("works without secrets and never throws", () => {
+    const { DISCORD_CLIENT_SECRET, SESSION_SECRET, PLUGIN_API_KEY, ...publicEnv } = env;
+    void DISCORD_CLIENT_SECRET;
+    void SESSION_SECRET;
+    void PLUGIN_API_KEY;
+    const envWithoutSecrets = publicEnv as unknown as Env;
+    expect(publicConfigFromEnv(envWithoutSecrets)).toEqual({
+      serverAddress: "mc.example.test",
+      serverPort: null,
+      ipv4LookupUrl: "https://api4.ipify.org?format=json",
+    });
+    expect(
+      publicConfigFromEnv({ ...envWithoutSecrets, MC_SERVER_PORT: "not-a-port" }).serverPort,
+    ).toBeNull();
+  });
+});

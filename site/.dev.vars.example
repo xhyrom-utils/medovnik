@@ -1,0 +1,9 @@
+PUBLIC_URL=http://localhost:8787
+DISCORD_CLIENT_ID=replace-with-discord-client-id
+DISCORD_CLIENT_SECRET=replace-with-discord-client-secret
+SESSION_SECRET=replace-with-at-least-32-character-random-string
+PLUGIN_API_KEY=replace-with-at-least-16-character-key
+ADMIN_DISCORD_IDS=000000000000000000
+MC_SERVER_ADDRESS=mc.example.sk
+MC_SERVER_PORT=25565
+IPV4_LOOKUP_URL=https://api4.ipify.org?format=json

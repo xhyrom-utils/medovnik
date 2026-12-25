@@ -1,0 +1,11 @@
+node_modules/
+site/node_modules/
+site/.dev.vars
+site/.wrangler/
+site/dist/
+mod/.gradle/
+mod/build/
+mod/run/
+*.log
+.DS_Store
+!mod/gradle/wrapper/gradle-wrapper.jar

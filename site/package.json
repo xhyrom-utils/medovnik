@@ -1,0 +1,28 @@
+{
+  "name": "medovnik-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply medovnik-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply medovnik-db --remote",
+    "art": "node scripts/generate-art.mjs",
+    "dev:session": "node scripts/dev-session.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.28"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.2",
+    "wrangler": "4.177.0"
+  }
+}
