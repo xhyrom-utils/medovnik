@@ -131,6 +131,16 @@ describe("readConfig", () => {
   });
 });
 
+describe("GET /verify", () => {
+  it("starts Discord login and returns to /app for automatic IP sync", async () => {
+    const app = makeApp();
+    const res = await app.request(`${BASE}/verify`, {}, env);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe("/auth/login?next=/app");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+});
+
 describe("publicConfigFromEnv", () => {
   it("works without secrets and never throws", () => {
     const { DISCORD_CLIENT_SECRET, SESSION_SECRET, PLUGIN_API_KEY, ...publicEnv } = env;

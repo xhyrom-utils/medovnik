@@ -5,6 +5,11 @@
   "mixins": [
     "ServerLoginNetworkHandlerMixin"
   ],
+  "client": [
+    "DisconnectedScreenAccessor",
+    "DisconnectedScreenMixin",
+    "ScreenQrMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

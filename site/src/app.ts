@@ -39,6 +39,12 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
 
   app.get("/api/config", (c) => c.json(publicConfigFromEnv(c.env)));
 
+  // QR/chat link target: start Discord login, then land on /app where the IP is synced automatically.
+  app.get("/verify", (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.redirect("/auth/login?next=/app", 302);
+  });
+
   registerAuthRoutes(app, d);
   registerAccountRoutes(app, d);
   registerAdminRoutes(app, d);

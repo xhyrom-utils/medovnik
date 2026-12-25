@@ -3,12 +3,12 @@
   "id": "medovnik_auth",
   "version": "${version}",
   "name": "Medovnik Auth",
-  "description": "Server-side IP access guard for the Medovník private Minecraft server.",
+  "description": "Server-side IP access guard for the Medovník private Minecraft server, with an optional client-side QR code on the disconnect screen.",
   "authors": [
     "Medovník"
   ],
   "license": "MIT",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
     "main": [
       "dev.xhyrom.medovnik.auth.MedovnikAuth"

@@ -395,3 +395,22 @@ Contrast: text on dark is `--icing-50`/`--icing-200`; on honey buttons, dark `--
 - Choosing and setting up the test stack for the Worker with D1 (@cloudflare/vitest-plugin or equivalent) and handling any Wrangler/Assets details (html_handling, headers).
 - Verifying the mixin target in Fabric 1.21.1 and, if needed, the alternative via `PlayerManager#onPlayerConnect`.
 - Helper scripts (dev session cookie, seed, art generation) and the README.
+
+## 18. Post-implementation addendum — English UI, kick-screen styling, QR and `/verify`
+
+After the initial implementation, the product was refined as follows (all shipped and tested):
+
+- **English only**: the website, API error messages, admin/profile screens, 404 page, mod kick messages, README and configuration examples are English; `<html lang="en">`. The brand name keeps its diacritic (“Medovník”); the mod's registered name is **Medovnik Auth**. The UI says **Minecraft Username** (admin form example: `steve`) and JSON/API field names remain unchanged.
+- **Mod rename and build**: mod id `medovnik_auth`, package `dev.xhyrom.medovnik.auth`, main class `MedovnikAuth`, entrypoint `main`, config `config/medovnik-auth.json`, mixin config `medovnik-auth.mixins.json`, jar `medovnik-auth-1.0.0.jar`. Gradle uses Kotlin DSL (`build.gradle.kts`, `settings.gradle.kts`) with classic Loom 1.11.8, Gradle 8.14.4, Yarn `1.21.1+build.3`, Loader 0.20.1, Java 21. ZXing core 3.5.3 is bundled (Apache-2.0) for local QR generation.
+- **Simpler kick message**: all normal deny reasons (`not_linked`, `no_ip`, `ip_mismatch`) now show the same clean prompt, without technical “IP doesn't match” wording:
+  - Line 1: `Verify your access to join the server.`
+  - Line 2: `<siteUrl>/verify` (highlighted).
+  - Title: bold **Medovník** with the MOTD honey gradient `#F3DBA2 → #D79C3E`; message in cream `#FFF6E6`; URL in bold honey `#FFC85C`; no dashed divider. API-unavailable and missing-config messages were shortened accordingly.
+- **QR code**:
+  - Encodes `<siteUrl>/verify` (not the site root). `/verify` is a Worker endpoint that 302s to Discord OAuth and returns to `/app`, where the IP is synced automatically and the page confirms “Your IP is updated. You can join the server now.”
+  - `qrMode` config: `text` (default) appends Unicode full-block QR rows to the vanilla kick message and marks the text with zero-width characters; `client` omits visible blocks; `off` disables QR. No QR is added when `siteUrl` is blank or still the example default.
+  - **Server-only / vanilla**: the Unicode block QR renders and is scannable from a real vanilla 1.21.1 disconnect screen (verified by decoding an actual in-game screenshot at GUI scale 2). Minecraft's vanilla disconnect screen does not scroll, so a tall QR can be clipped at default auto GUI scale; the optional client jar always fits it.
+  - **Optional client jar**: the same jar (`environment: "*"`) installed on a client detects the zero-width marker, replaces the vanilla disconnect grid with a custom branded layout (gradient title, message, highlighted URL) and draws a fitted honey-framed QR card at any GUI scale. Verified in a real 1.21.1 client at auto GUI scale; the screenshot's QR decoded to the `/verify` URL. Vanilla clients without the jar keep the standard disconnect screen.
+- **Worker routing fix**: `wrangler.jsonc` sets `assets.run_worker_first` for `/verify`, `/auth/*`, `/api/*` so browser navigations reach the Worker instead of static 404 handling (OAuth login/callback and `/verify` links work end to end).
+- **Demo/local data**: local demo rows use Minecraft-style names (Steve, Creeper, Zombie, Enderman, Skeleton) and private/local IPs; the admin form example username is `steve`.
+- **Verification at hand-off**: site typecheck + 96 tests + Wrangler dry-run build; mod 37 JUnit tests (CheckService 18, Config 7, KickText 8, Messages 4) + `./gradlew build`; real 1.21.1 client kick-screen captures decoded by jsQR; Playwright check of `/verify` → `/app` showing “Your IP is updated. You can join the server now.”

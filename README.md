@@ -36,10 +36,10 @@ Cloudflare Workers cannot accept inbound connections or host the Minecraft proto
 
 1. **Admin pre-links accounts** on `/admin`: Minecraft username ↔ Discord ID (optional manual IPv4).
 2. **Friend logs in** on `/` with Discord (`scope identify`). `/app` shows their Discord ID to send to the admin until linked; once linked, opening `/app` automatically syncs their current IP (browser IPv4 lookup via `IPV4_LOOKUP_URL` + Worker-observed IPv4/IPv6).
-3. **Friend joins the Minecraft server.** The Fabric mod calls `POST /api/check` with the nick and the connecting IP. The Worker matches IPv4 exactly, or IPv6 within the same `/64` prefix, and returns `allow` or a reason (`not_linked`, `no_ip`, `ip_mismatch`). On deny, the mod disconnects the player before login success and shows an English message with a link to the site.
-4. **IP changes** require no admin action: the friend opens `/app` (or clicks **Update IP**) and the next login check uses the new IP.
+3. **Friend joins the Minecraft server.** The Fabric mod calls `POST /api/check` with the nick and the connecting IP. The Worker matches IPv4 exactly, or IPv6 within the same `/64` prefix, and returns `allow` or a reason (`not_linked`, `no_ip`, `ip_mismatch`). On deny, the mod disconnects the player before login success and shows a short branded verification message with a QR code and a `/verify` link. Opening the link starts Discord login, returns to `/app`, syncs the IP automatically and confirms “Your IP is updated. You can join the server now.”
+4. **IP changes** require no admin action: the friend opens `/app` (or scans/opens the kick message's `/verify` link, or clicks **Update IP**) and the next login check uses the new IP.
 
-The mod is **server-side only**; players do not install anything in their Minecraft client.
+The IP check runs on the server and vanilla clients need no extra installation. Installing the same `Medovnik Auth` jar on a client is optional and only upgrades the kick screen with a fitted branded layout and QR card.
 
 ## Repository layout
 
@@ -63,11 +63,15 @@ mod/                        Fabric 1.21.1 server mod (Gradle Kotlin DSL + Yarn m
     MedovnikAuth.java        ModInitializer, static check(), logging
     Config.java             config/medovnik-auth.json load/create/normalize
     CheckService.java       java.net.http client for POST /api/check, failOpen policy
-    Messages.java           English deny / unavailable / missing-config messages
+    Messages.java           short English verify / unavailable / missing-config messages
     CheckDecision.java      decision record (allow, reason, message)
+    KickText.java           branded kick text (honey-gradient title, highlighted URL) and Unicode QR rows
+    ClientKickScreen.java   optional client-side branded kick screen with fitted honey-framed QR card
     mixin/ServerLoginNetworkHandlerMixin.java  injects at ServerLoginNetworkHandler.sendSuccessPacket
+    mixin/DisconnectedScreenMixin.java, ScreenQrMixin.java, DisconnectedScreenAccessor.java  optional client screen
   src/main/resources/       fabric.mod.json, medovnik-auth.mixins.json
-  src/test/                 JUnit 5 tests (Messages, Config, CheckService)
+  src/test/                 JUnit 5 tests (Messages, Config, CheckService, KickText)
+  licenses/                 ZXING-APACHE-2.0.txt (bundled QR generator)
   build.gradle.kts, gradle.properties, settings.gradle.kts, gradlew
 docs/superpowers/           approved spec and implementation plan
 README.md
@@ -184,6 +188,8 @@ npm run deploy                     # wrangler deploy
 
 If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `connect-src` in `site/public/_headers` (`connect-src 'self' https://api4.ipify.org` by default), otherwise the browser blocks the IPv4 lookup. Redeploy after changing `_headers`. The custom domain should be attached to the Worker so `PUBLIC_URL` matches it.
 
+`site/wrangler.jsonc` sets `assets.run_worker_first` for `/verify`, `/auth/*`, and `/api/*` so browser navigations (Discord OAuth login/callback and QR verification links) reach the Worker instead of the static 404 page. Keep those entries when deploying; without them `/auth/login` works only for non-navigation requests.
+
 ## Admin workflow (`/admin`)
 
 1. Log in on `/admin` with a Discord account listed in `ADMIN_DISCORD_IDS` (other logged-in users see “This page is for the admin only.”).
@@ -208,7 +214,7 @@ If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `conn
 
 ## Fabric mod (`Medovnik Auth` / `medovnik-auth`)
 
-Built for **Minecraft 1.21.1**, **Fabric Loader ≥ 0.16.0** (developed with 0.20.1), **Java 21**, server-side, **no Fabric API dependency**. It uses classic `fabric-loom` 1.11-SNAPSHOT, Gradle 8.14.4 wrapper and Yarn mappings `1.21.1+build.3`.
+Built for **Minecraft 1.21.1**, **Fabric Loader ≥ 0.16.0** (developed with 0.20.1), **Java 21**, **no Fabric API dependency**. The IP check runs on the server; the same jar can optionally be installed on clients for the branded kick screen and QR card (`environment: "*"`). It uses classic `fabric-loom` 1.11-SNAPSHOT, Gradle 8.14.4 wrapper and Yarn mappings `1.21.1+build.3`. ZXing core 3.5.3 is bundled for local QR generation (Apache-2.0, `mod/licenses/ZXING-APACHE-2.0.txt`).
 
 ### Build
 
@@ -231,7 +237,8 @@ The server jar is `mod/build/libs/medovnik-auth-1.0.0.jar` (do not copy the `-so
   "apiKey": "REPLACE_WITH_PLUGIN_API_KEY",
   "siteUrl": "https://medovnik.example.sk",
   "timeoutMs": 3000,
-  "failOpen": false
+  "failOpen": false,
+  "qrMode": "text"
 }
 ```
 
@@ -243,25 +250,28 @@ The server jar is `mod/build/libs/medovnik-auth-1.0.0.jar` (do not copy the `-so
 | `siteUrl` | Public site URL shown in deny messages, e.g. `https://<domain>` (trailing slash is stripped). |
 | `timeoutMs` | HTTP connect/request timeout in milliseconds, default `3000`; valid range is `100`–`30000` (out-of-range values are clamped; `<= 0` falls back to 3000). |
 | `failOpen` | Default `false` = **fail-closed**: if verification is impossible, deny the login. Set `true` only if you accept letting players in during API outages. |
+| `qrMode` | `text` (default): appends a Unicode full-block QR picture to the kick message so **server-only/vanilla clients** get a scannable QR, while a client with the same jar replaces the screen with a fitted branded layout and QR card. `client`: no block rows for vanilla (styled text only). `off`: no QR. Unknown values fall back to `text`. |
 
 3. Restart the server.
 
 How the check works (actual implementation):
 
-- `fabric.mod.json` declares `environment: "server"` and entrypoint `main` → `dev.xhyrom.medovnik.auth.MedovnikAuth` (a `ModInitializer`), loading `medovnik-auth.mixins.json`.
-- `ServerLoginNetworkHandlerMixin` injects at `HEAD` of `ServerLoginNetworkHandler.sendSuccessPacket(GameProfile)` (Yarn 1.21.1), calls `POST /api/check` with `{mcName, ip}` from the connection address, and on deny calls `disconnect(Text.literal(message))` and cancels the login-success packet.
+- `fabric.mod.json` declares `environment: "*"` and entrypoint `main` → `dev.xhyrom.medovnik.auth.MedovnikAuth` (a `ModInitializer`; on dedicated servers it loads the config and check service, on clients it only enables the optional QR helpers), loading `medovnik-auth.mixins.json`.
+- `ServerLoginNetworkHandlerMixin` injects at `HEAD` of `ServerLoginNetworkHandler.sendSuccessPacket(GameProfile)` (Yarn 1.21.1), calls `POST /api/check` with `{mcName, ip}` from the connection address, and on deny calls `disconnect(MedovnikAuth.kickText(decision))` and cancels the login-success packet.
 - Logs every decision without the API key: `ALLOW <nick> from <ip>` or `DENY <nick> from <ip>: <reason>`.
-- On deny the player sees an English message with the site URL:
-  - `not_linked`: “This Minecraft username isn't linked through Medovník. Sign in at `<siteUrl>`.”
-  - `no_ip`: “We don't have an IP saved for `<nick>` yet. Sign in at `<siteUrl>` to update it.”
-  - `ip_mismatch`: “Your IP doesn't match the IP saved for `<nick>`. Sign in at `<siteUrl>` to update it.”
-- If the API returns 401/403/5xx, times out or returns invalid JSON, `failOpen: false` denies with “Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.”; `failOpen: true` allows. A missing/placeholder `apiKey`/`apiUrl` denies with “Medovník access isn't configured yet. Please contact the admin.” unless `failOpen` is true.
+- On deny the player sees a short, clean, branded screen — no technical “IP doesn't match” wording:
+  - Bold **Medovník** title in a honey gradient from `#F3DBA2` to `#D79C3E` (matching the server MOTD), with no divider line.
+  - Cream message `Verify your access to join the server.` on the first line and the honey-highlighted URL `<siteUrl>/verify` on the second line.
+  - A scannable QR code for that same `<siteUrl>/verify` URL (when `siteUrl` is configured and not the example default). `<siteUrl>/verify` starts Discord login, returns to `/app`, syncs the IP automatically and shows “Your IP is updated. You can join the server now.”
+  - `qrMode: "text"` (default) appends Unicode full-block QR rows (`█`, coloured white/dark) so vanilla/server-only clients see a picture; the optional client screen replaces the vanilla layout with a fitted honey-framed QR card at any GUI scale. `qrMode: "client"` omits the block rows (styled text only without the client jar); `qrMode: "off"` disables QR.
+  - Vanilla clients without the jar show the styled title, message, URL and Unicode QR in the default kick screen. Note that Minecraft's vanilla disconnect screen does not scroll, so with a large GUI scale/auto scale the bottom of a tall block QR can be clipped; install the same jar on the client (fitted QR card) or use a larger window/lower GUI scale if you rely on the server-only QR.
+- If the API returns 401/403/5xx, times out or returns invalid JSON, `failOpen: false` denies with “We couldn't verify you right now. Please try again in a moment.”; `failOpen: true` allows. A missing/placeholder `apiKey`/`apiUrl` denies with “Medovník isn't set up yet. Please contact the admin.” unless `failOpen` is true.
 
 **Keep the vanilla whitelist enabled.** The mod only adds the IP layer; it does not replace the whitelist. **Remove or disable any old IP-whitelist mod** so two systems do not fight over login/IP access.
 
 **Offline-mode warning.** If the server runs with `online-mode=false` (common for friends without Minecraft accounts), Mojang does not authenticate nicknames: anyone who knows a whitelisted nick and has a matching IP could connect. The vanilla whitelist plus this mod are the only protection; keep the vanilla whitelist on and do not share account details.
 
-**Real-client staging test still required.** Automated tests cover config, messages and the HTTP client (allow/deny reasons, 401, 500, timeout, malformed JSON, `failOpen`, headers). Before go-live, test with a real Minecraft 1.21.1 client on staging: a linked player with synced IP connects; a different IP or unlinked nick is disconnected with the English message and site URL; watch the server log for `ALLOW`/`DENY`. Do not skip this manual step, especially after changing Minecraft/Fabric versions.
+**Real-client staging test still required.** Automated tests cover config, messages, kick text/QR generation and the HTTP client (allow/deny reasons, 401, 500, timeout, malformed JSON, `failOpen`, headers). Before go-live, test with a real Minecraft 1.21.1 client on staging: a linked player with synced IP connects; a different IP or unlinked nick is disconnected with the branded verify screen and QR; scan the QR (or open the `/verify` link) and confirm Discord login ends on `/app` with “Your IP is updated. You can join the server now.”; watch the server log for `ALLOW`/`DENY`. Do not skip this manual step, especially after changing Minecraft/Fabric versions.
 
 ## Tests and checks
 
@@ -309,6 +319,6 @@ cd mod
 - **Single server** in the UI/config (`MC_SERVER_ADDRESS` / `MC_SERVER_PORT`); the data model and API do not forbid multiple servers, but there is no multi-server UI.
 - No Discord bot, role sync, banning, player tracking, IP history or analytics.
 - Does not replace the vanilla whitelist; it only adds the IP check on top of it. Offline-mode servers remain spoofable for anyone who knows a whitelisted nick + matching IP, so keep the vanilla whitelist enabled.
-- No client mod is needed or provided.
+- No client mod is required. The same jar can optionally be installed on clients for the fitted branded kick screen and QR card; without it, vanilla clients still get the styled verify message, highlighted `/verify` URL and (by default) a Unicode block-character QR in the standard disconnect screen.
 - IPv6 matching trusts the `/64` network prefix; IPv4 matching trusts the browser-supplied IPv4 lookup when Cloudflare sees IPv6 (limited to the linked account; admin can override).
 - Real Discord OAuth with production credentials, real Minecraft client login against a staging server, and Cloudflare account/D1/domain deployment credentials are environment-specific and must be verified outside this repository (see the staging test note above).

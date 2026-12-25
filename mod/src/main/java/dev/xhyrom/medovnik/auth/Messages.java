@@ -4,32 +4,30 @@ public final class Messages {
     private Messages() {
     }
 
+    /**
+     * All normal denial reasons (not linked, no IP saved, IP changed) use the same short, friendly
+     * verification prompt. The QR code and highlighted URL both open {@code <siteUrl>/verify}, which
+     * starts Discord login and then lands on the profile page to update the IP automatically.
+     */
     public static String deny(String reason, String nick, String siteUrl) {
+        return verify(siteUrl);
+    }
+
+    public static String verify(String siteUrl) {
         String url = normalizeSiteUrl(siteUrl);
-        String safeNick = nick == null ? "" : nick;
-        if (reason == null) {
-            return unknown(url);
+        if (url.isEmpty()) {
+            return "Verify your access to join the server.";
         }
-        return switch (reason) {
-            case "not_linked" -> "This Minecraft username isn't linked through Medovník. Sign in at " + url + ".";
-            case "no_ip" -> "We don't have an IP saved for " + safeNick
-                    + " yet. Sign in at " + url + " to update it.";
-            case "ip_mismatch" -> "Your IP doesn't match the IP saved for " + safeNick
-                    + ". Sign in at " + url + " to update it.";
-            default -> unknown(url);
-        };
+        String target = url.endsWith("/verify") ? url : url + "/verify";
+        return "Verify your access to join the server.\n" + target;
     }
 
     public static String unavailable() {
-        return "Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.";
+        return "We couldn't verify you right now. Please try again in a moment.";
     }
 
     public static String missingConfig() {
-        return "Medovník access isn't configured yet. Please contact the admin.";
-    }
-
-    private static String unknown(String url) {
-        return "Access through Medovník was denied. Sign in at " + url + " and check your account.";
+        return "Medovník isn't set up yet. Please contact the admin.";
     }
 
     private static String normalizeSiteUrl(String siteUrl) {

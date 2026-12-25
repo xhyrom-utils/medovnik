@@ -21,6 +21,10 @@ public final class Config {
     public static final int DEFAULT_TIMEOUT_MS = 3000;
     public static final int MIN_TIMEOUT_MS = 100;
     public static final int MAX_TIMEOUT_MS = 30000;
+    public static final String DEFAULT_QR_MODE = "text";
+    public static final String QR_MODE_CLIENT = "client";
+    public static final String QR_MODE_TEXT = "text";
+    public static final String QR_MODE_OFF = "off";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Medovnik Auth");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -31,14 +35,33 @@ public final class Config {
     public final String siteUrl;
     public final int timeoutMs;
     public final boolean failOpen;
+    /**
+     * QR presentation on the disconnect screen: {@code text} (default; appends Unicode
+     * block-character QR rows so vanilla/server-only clients get a picture, while the same jar on a
+     * client replaces the screen with a fitted QR card), {@code client} (client-side QR only), or
+     * {@code off} (no QR). Unknown values fall back to {@code text}.
+     */
+    public final String qrMode;
 
     public Config(boolean enabled, String apiUrl, String apiKey, String siteUrl, int timeoutMs, boolean failOpen) {
+        this(enabled, apiUrl, apiKey, siteUrl, timeoutMs, failOpen, DEFAULT_QR_MODE);
+    }
+
+    public Config(
+            boolean enabled,
+            String apiUrl,
+            String apiKey,
+            String siteUrl,
+            int timeoutMs,
+            boolean failOpen,
+            String qrMode) {
         this.enabled = enabled;
         this.apiUrl = apiUrl == null ? "" : apiUrl.trim();
         this.apiKey = apiKey == null ? "" : apiKey;
         this.siteUrl = normalizeSiteUrl(siteUrl);
         this.timeoutMs = normalizeTimeout(timeoutMs);
         this.failOpen = failOpen;
+        this.qrMode = normalizeQrMode(qrMode);
     }
 
     public static Config defaults() {
@@ -84,7 +107,8 @@ public final class Config {
                     stringValue(object, "apiKey", fallback.apiKey),
                     stringValue(object, "siteUrl", fallback.siteUrl),
                     intValue(object, "timeoutMs", fallback.timeoutMs),
-                    booleanValue(object, "failOpen", fallback.failOpen));
+                    booleanValue(object, "failOpen", fallback.failOpen),
+                    stringValue(object, "qrMode", fallback.qrMode));
         } catch (RuntimeException e) {
             LOGGER.error(
                     "Invalid configuration JSON ({}); keeping file and using defaults",
@@ -135,6 +159,17 @@ public final class Config {
         return siteUrl.trim().replaceAll("/+$", "");
     }
 
+    static String normalizeQrMode(String qrMode) {
+        if (qrMode == null) {
+            return DEFAULT_QR_MODE;
+        }
+        String value = qrMode.trim().toLowerCase(java.util.Locale.ROOT);
+        return switch (value) {
+            case QR_MODE_CLIENT, QR_MODE_TEXT, QR_MODE_OFF -> value;
+            default -> DEFAULT_QR_MODE;
+        };
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -148,11 +183,12 @@ public final class Config {
                 && failOpen == that.failOpen
                 && Objects.equals(apiUrl, that.apiUrl)
                 && Objects.equals(apiKey, that.apiKey)
-                && Objects.equals(siteUrl, that.siteUrl);
+                && Objects.equals(siteUrl, that.siteUrl)
+                && Objects.equals(qrMode, that.qrMode);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(enabled, apiUrl, apiKey, siteUrl, timeoutMs, failOpen);
+        return Objects.hash(enabled, apiUrl, apiKey, siteUrl, timeoutMs, failOpen, qrMode);
     }
 }

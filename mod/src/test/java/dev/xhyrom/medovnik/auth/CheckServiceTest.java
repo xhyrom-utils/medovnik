@@ -105,8 +105,7 @@ class CheckServiceTest {
 
             assertFalse(decision.allow());
             assertEquals("ip_mismatch", decision.reason());
-            assertTrue(decision.message().contains("Your IP doesn't match the IP saved for Samo_Nozky."));
-            assertTrue(decision.message().contains(SITE_URL));
+            assertEquals("Verify your access to join the server.\n" + SITE_URL + "/verify", decision.message());
             assertFalse(decision.message().contains(SITE_URL + "//"));
             assertEquals(Messages.deny("ip_mismatch", NICK, SITE_URL), decision.message());
         }
@@ -119,8 +118,7 @@ class CheckServiceTest {
 
             assertFalse(decision.allow());
             assertEquals("not_linked", decision.reason());
-            assertTrue(decision.message().contains("This Minecraft username isn't linked through Medovník."));
-            assertTrue(decision.message().contains(SITE_URL));
+            assertEquals("Verify your access to join the server.\n" + SITE_URL + "/verify", decision.message());
             assertEquals(Messages.deny("not_linked", NICK, SITE_URL), decision.message());
         }
     }
@@ -132,9 +130,7 @@ class CheckServiceTest {
 
             assertFalse(decision.allow());
             assertEquals("no_ip", decision.reason());
-            assertTrue(decision.message().contains(NICK));
-            assertTrue(decision.message().contains("We don't have an IP saved for Samo_Nozky yet."));
-            assertTrue(decision.message().contains(SITE_URL));
+            assertEquals("Verify your access to join the server.\n" + SITE_URL + "/verify", decision.message());
             assertEquals(Messages.deny("no_ip", NICK, SITE_URL), decision.message());
         }
     }

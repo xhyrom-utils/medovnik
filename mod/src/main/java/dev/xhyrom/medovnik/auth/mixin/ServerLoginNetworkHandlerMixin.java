@@ -36,7 +36,7 @@ public abstract class ServerLoginNetworkHandlerMixin {
         }
         CheckDecision decision = MedovnikAuth.check(profile.getName(), ip);
         if (!decision.allow()) {
-            this.disconnect(Text.literal(decision.message()));
+            this.disconnect(MedovnikAuth.kickText(decision));
             ci.cancel();
         }
     }

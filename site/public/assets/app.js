@@ -514,7 +514,7 @@ function renderLinked(me) {
         if (data.ipv4 == null && data.ipv6) {
           flash.replaceChildren(createAlert("warning", IPV4_MISSING_MESSAGE));
         } else {
-          flash.replaceChildren(el("p", "flash__status", "Your IP is up to date."));
+          flash.replaceChildren(el("p", "flash__status", "Your IP is updated. You can join the server now."));
         }
       }
     } catch {

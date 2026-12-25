@@ -24,6 +24,7 @@ class ConfigTest {
         assertEquals("https://medovnik.example.sk", config.siteUrl);
         assertEquals("https://medovnik.example.sk/api/check", config.apiUrl);
         assertEquals("REPLACE_WITH_PLUGIN_API_KEY", config.apiKey);
+        assertEquals("text", config.qrMode);
         assertFalse(config.isUsable());
     }
 
@@ -37,6 +38,7 @@ class ConfigTest {
         assertTrue(written.contains("medovnik.example.sk/api/check"));
         assertTrue(written.contains("REPLACE_WITH_PLUGIN_API_KEY"));
         assertTrue(written.contains("\"failOpen\": false"));
+        assertTrue(written.contains("\"qrMode\": \"text\""));
 
         assertTrue(config.enabled);
         assertFalse(config.failOpen);
@@ -56,7 +58,8 @@ class ConfigTest {
                   "apiKey": "k",
                   "siteUrl": "https://x.test/",
                   "timeoutMs": 1500,
-                  "failOpen": true
+                  "failOpen": true,
+                  "qrMode": "client"
                 }
                 """);
 
@@ -68,6 +71,7 @@ class ConfigTest {
         assertEquals("https://x.test/api/check", config.apiUrl);
         assertEquals("k", config.apiKey);
         assertEquals("https://x.test", config.siteUrl);
+        assertEquals("client", config.qrMode);
         assertFalse(config.isUsable());
     }
 
@@ -103,5 +107,20 @@ class ConfigTest {
         assertEquals(3000, new Config(true, "https://x.test/api/check", "key", "https://x.test", -5, false).timeoutMs);
         assertEquals(100, new Config(true, "https://x.test/api/check", "key", "https://x.test", 1, false).timeoutMs);
         assertEquals(30000, new Config(true, "https://x.test/api/check", "key", "https://x.test", 999_999, false).timeoutMs);
+    }
+
+    @Test
+    void qrModeIsNormalizedAndUnknownValuesFallBackToClient() {
+        Config defaults = Config.defaults();
+        assertEquals("text", new Config(true, "u", "k", "https://x.test", 3000, false, null).qrMode);
+        assertEquals("text", new Config(true, "u", "k", "https://x.test", 3000, false, "bogus").qrMode);
+        assertEquals("client", new Config(true, "u", "k", "https://x.test", 3000, false, "  CLIENT ").qrMode);
+        assertEquals("text", new Config(true, "u", "k", "https://x.test", 3000, false, " Text ").qrMode);
+        assertEquals("off", new Config(true, "u", "k", "https://x.test", 3000, false, "OFF").qrMode);
+        assertEquals("text", Config.normalizeQrMode(defaults.qrMode));
+        assertFalse(new Config(true, "u", "k", "https://x.test", 3000, false, "client").equals(defaults));
+        assertEquals(
+                new Config(true, "u", "k", "https://x.test", 3000, false, "text").hashCode(),
+                new Config(true, "u", "k", "https://x.test", 3000, false, "TEXT").hashCode());
     }
 }
