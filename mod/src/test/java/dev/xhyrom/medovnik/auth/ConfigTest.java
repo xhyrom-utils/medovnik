@@ -21,8 +21,8 @@ class ConfigTest {
         assertTrue(config.enabled);
         assertFalse(config.failOpen);
         assertEquals(3000, config.timeoutMs);
-        assertEquals("https://medovnik.example.sk", config.siteUrl);
-        assertEquals("https://medovnik.example.sk/api/check", config.apiUrl);
+        assertEquals("https://medovnik.xhyrom.dev", config.siteUrl);
+        assertEquals("https://medovnik.xhyrom.dev/api/check", config.apiUrl);
         assertEquals("REPLACE_WITH_PLUGIN_API_KEY", config.apiKey);
         assertEquals("text", config.qrMode);
         assertFalse(config.isUsable());
@@ -35,7 +35,7 @@ class ConfigTest {
         Path file = tmpDir.resolve("medovnik-auth.json");
         assertTrue(Files.exists(file));
         String written = Files.readString(file);
-        assertTrue(written.contains("medovnik.example.sk/api/check"));
+        assertTrue(written.contains("medovnik.xhyrom.dev/api/check"));
         assertTrue(written.contains("REPLACE_WITH_PLUGIN_API_KEY"));
         assertTrue(written.contains("\"failOpen\": false"));
         assertTrue(written.contains("\"qrMode\": \"text\""));
@@ -43,7 +43,7 @@ class ConfigTest {
         assertTrue(config.enabled);
         assertFalse(config.failOpen);
         assertEquals(3000, config.timeoutMs);
-        assertEquals("https://medovnik.example.sk", config.siteUrl);
+        assertEquals("https://medovnik.xhyrom.dev", config.siteUrl);
         assertFalse(config.isUsable());
         assertEquals(Config.defaults(), config);
     }

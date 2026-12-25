@@ -1,6 +1,7 @@
 # Copy this file to .dev.vars and fill in the values. .dev.vars is gitignored — never commit it.
 
 # Public URL of the site without a trailing "/". Must match the redirect URI in the Discord Developer Portal.
+# Local development: http://localhost:8787 · Production: https://medovnik.xhyrom.dev
 PUBLIC_URL=http://localhost:8787
 
 # Discord OAuth2 application. Client ID isn't secret; Client Secret IS secret.
@@ -20,7 +21,7 @@ PLUGIN_API_KEY=replace-with-at-least-16-character-key
 ADMIN_DISCORD_IDS=100000000000000001
 
 # Server address shown on /app. Empty = address is not shown.
-MC_SERVER_ADDRESS=play.medovnik.sk
+MC_SERVER_ADDRESS=mc.medovnik.xhyrom.dev
 
 # Server port. Empty or 25565 = default port is not shown.
 MC_SERVER_PORT=

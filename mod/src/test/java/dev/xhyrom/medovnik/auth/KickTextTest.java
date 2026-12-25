@@ -15,16 +15,16 @@ class KickTextTest {
     private static final String HEADER = "Medovník\n";
 
     @Test
-    void qrContentTargetsVerifyEndpointAndSkipsBlankOrPlaceholderSite() {
+    void qrContentTargetsVerifyEndpointAndSkipsOnlyBlankSite() {
         assertEquals(VERIFY_URL, KickText.qrContent("https://mc.example.test/"));
         assertEquals(VERIFY_URL, KickText.qrContent("  https://mc.example.test  "));
         assertEquals(VERIFY_URL, KickText.qrContent("https://mc.example.test/verify"));
         assertEquals(VERIFY_URL, KickText.qrContent("https://mc.example.test/verify/"));
+        assertEquals("https://medovnik.xhyrom.dev/verify", KickText.qrContent(Config.DEFAULT_SITE_URL));
+        assertEquals("https://medovnik.xhyrom.dev/verify", KickText.qrContent(Config.DEFAULT_SITE_URL + "/"));
         assertNull(KickText.qrContent(null));
         assertNull(KickText.qrContent(""));
         assertNull(KickText.qrContent("   "));
-        assertNull(KickText.qrContent(Config.DEFAULT_SITE_URL));
-        assertNull(KickText.qrContent(Config.DEFAULT_SITE_URL + "/"));
     }
 
     @Test
@@ -91,9 +91,9 @@ class KickTextTest {
     }
 
     @Test
-    void buildWithoutRealSiteFallsBackToStyledMessageOnly() {
+    void buildWithoutSiteFallsBackToStyledMessageOnly() {
         String plainMessage = "We couldn't verify you right now. Please try again in a moment.";
-        for (String site : new String[] {null, "", Config.DEFAULT_SITE_URL}) {
+        for (String site : new String[] {null, "", "   "}) {
             Text text = KickText.build(plainMessage, site);
             String plain = text.getString();
 
@@ -103,6 +103,18 @@ class KickTextTest {
             assertNull(KickText.extractUrl(plain));
         }
         assertEquals(HEADER, KickText.build(null, "").getString());
+    }
+
+    @Test
+    void defaultSiteUrlIsTheRealWebsiteAndGetsAQrCode() {
+        String message = Messages.verify(Config.DEFAULT_SITE_URL);
+        Text text = KickText.build(message, Config.DEFAULT_SITE_URL);
+        String plain = text.getString();
+
+        assertTrue(plain.startsWith(KickText.CLIENT_MARKER + HEADER + message + "\n\n"));
+        assertTrue(plain.contains("\u2588"));
+        assertEquals("https://medovnik.xhyrom.dev/verify", KickText.extractUrl(plain));
+        assertEquals("https://medovnik.xhyrom.dev/verify", KickText.qrContent(Config.DEFAULT_SITE_URL));
     }
 
     @Test

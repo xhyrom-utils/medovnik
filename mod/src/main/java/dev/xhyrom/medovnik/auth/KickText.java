@@ -56,8 +56,8 @@ public final class KickText {
     }
 
     /**
-     * Returns the QR payload for the configured site, or {@code null} when the site URL is empty or
-     * still the example placeholder. The QR opens {@code <siteUrl>/verify}, the same URL that
+     * Returns the QR payload for the configured site, or {@code null} when the site URL is empty.
+     * The QR opens {@code <siteUrl>/verify}, the same URL that
      * appears in the message; that endpoint starts Discord login and returns to the profile page,
      * where the IP is updated automatically.
      */
@@ -66,7 +66,7 @@ public final class KickText {
             return null;
         }
         String base = siteUrl.trim().replaceAll("/+$", "");
-        if (base.isEmpty() || base.equals(Config.DEFAULT_SITE_URL)) {
+        if (base.isEmpty()) {
             return null;
         }
         return base.endsWith("/verify") ? base : base + "/verify";

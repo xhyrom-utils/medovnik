@@ -16,8 +16,8 @@ import org.slf4j.LoggerFactory;
 public final class Config {
     public static final String FILE_NAME = "medovnik-auth.json";
     public static final String PLACEHOLDER_API_KEY = "REPLACE_WITH_PLUGIN_API_KEY";
-    public static final String DEFAULT_API_URL = "https://medovnik.example.sk/api/check";
-    public static final String DEFAULT_SITE_URL = "https://medovnik.example.sk";
+    public static final String DEFAULT_API_URL = "https://medovnik.xhyrom.dev/api/check";
+    public static final String DEFAULT_SITE_URL = "https://medovnik.xhyrom.dev";
     public static final int DEFAULT_TIMEOUT_MS = 3000;
     public static final int MIN_TIMEOUT_MS = 100;
     public static final int MAX_TIMEOUT_MS = 30000;

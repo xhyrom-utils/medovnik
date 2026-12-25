@@ -104,7 +104,7 @@ Copy `site/.dev.vars.example` to `site/.dev.vars` (gitignored). For local develo
 | `SESSION_SECRET` | **yes** | at least 32 characters; generate with `openssl rand -hex 32` (64 chars) |
 | `PLUGIN_API_KEY` | **yes** | at least 16 characters; must equal `apiKey` in the mod config; e.g. `openssl rand -hex 24` |
 | `ADMIN_DISCORD_IDS` | no | comma-separated Discord user IDs allowed on `/admin` (17–20 digits, not usernames) |
-| `MC_SERVER_ADDRESS` | no | address shown on `/app`, e.g. `play.medovnik.sk`; leave empty to hide the address block |
+| `MC_SERVER_ADDRESS` | no | address shown on `/app`, e.g. `mc.medovnik.xhyrom.dev`; leave empty to hide the address block |
 | `MC_SERVER_PORT` | no | optional; empty or `25565` means default port and is hidden in the UI; any other 1–65535 value is shown as `address:port` |
 | `IPV4_LOOKUP_URL` | no | default `https://api4.ipify.org?format=json`; browser-side IPv4 lookup |
 
@@ -140,7 +140,7 @@ Note: `POST /api/ip` requires `Content-Type: application/json` and, in the brows
 2. Open **OAuth2**:
    - Add redirect URIs (must match `PUBLIC_URL + /auth/callback` exactly):
      - `http://localhost:8787/auth/callback`
-     - `https://<your-domain>/auth/callback` (production)
+     - `https://medovnik.xhyrom.dev/auth/callback` (production)
    - Copy the **Client ID** and **Client Secret**. The app requests only the `identify` scope; no bot permissions or guild install are needed.
 3. Find your Discord user ID: Discord → **Settings → Advanced → Developer Mode**, then right-click your avatar → **Copy User ID**. Put it in `ADMIN_DISCORD_IDS` (comma-separated if multiple admins). IDs are numeric snowflakes, not `@usernames`.
 4. Local secrets go into `site/.dev.vars`. For production use Wrangler secrets (below); never put secrets in `wrangler.jsonc` or commit them.
@@ -159,16 +159,16 @@ Copy the printed `database_id` into `site/wrangler.jsonc` → `d1_databases[0].d
 
 ```jsonc
 "vars": {
-  "PUBLIC_URL": "https://medovnik.example.sk",
+  "PUBLIC_URL": "https://medovnik.xhyrom.dev",
   "DISCORD_CLIENT_ID": "123456789012345678",
   "ADMIN_DISCORD_IDS": "100000000000000001",
-  "MC_SERVER_ADDRESS": "play.medovnik.sk",
+  "MC_SERVER_ADDRESS": "mc.medovnik.xhyrom.dev",
   "MC_SERVER_PORT": "",
   "IPV4_LOOKUP_URL": "https://api4.ipify.org?format=json"
 }
 ```
 
-`PUBLIC_URL` must be the public origin **without a trailing slash** and must match the Discord redirect URI (`https://<domain>/auth/callback`). `PUBLIC_URL` starting with `https://` also makes the session cookie `Secure`.
+`PUBLIC_URL` must be the public origin **without a trailing slash** and must match the Discord redirect URI (`https://medovnik.xhyrom.dev/auth/callback`). `PUBLIC_URL` starting with `https://` also makes the session cookie `Secure`.
 
 Apply the schema and set the three secret values:
 
@@ -233,9 +233,9 @@ The server jar is `mod/build/libs/medovnik-auth-1.0.0.jar` (do not copy the `-so
 ```json
 {
   "enabled": true,
-  "apiUrl": "https://medovnik.example.sk/api/check",
+  "apiUrl": "https://medovnik.xhyrom.dev/api/check",
   "apiKey": "REPLACE_WITH_PLUGIN_API_KEY",
-  "siteUrl": "https://medovnik.example.sk",
+  "siteUrl": "https://medovnik.xhyrom.dev",
   "timeoutMs": 3000,
   "failOpen": false,
   "qrMode": "text"
@@ -245,9 +245,9 @@ The server jar is `mod/build/libs/medovnik-auth-1.0.0.jar` (do not copy the `-so
 | Field | Meaning |
 |---|---|
 | `enabled` | When `false`, the mod does nothing except log that it is disabled (everyone passes). Keep `true` in production. |
-| `apiUrl` | Full URL of the Worker endpoint: `https://<domain>/api/check`. |
+| `apiUrl` | Full URL of the Worker endpoint: `https://medovnik.xhyrom.dev/api/check`. |
 | `apiKey` | Must equal the Worker secret `PLUGIN_API_KEY`. The placeholder value makes the config unusable. The key is never logged. |
-| `siteUrl` | Public site URL shown in deny messages, e.g. `https://<domain>` (trailing slash is stripped). |
+| `siteUrl` | Public site URL shown in deny/QR messages. Defaults to `https://medovnik.xhyrom.dev` (trailing slash is stripped). |
 | `timeoutMs` | HTTP connect/request timeout in milliseconds, default `3000`; valid range is `100`–`30000` (out-of-range values are clamped; `<= 0` falls back to 3000). |
 | `failOpen` | Default `false` = **fail-closed**: if verification is impossible, deny the login. Set `true` only if you accept letting players in during API outages. |
 | `qrMode` | `text` (default): appends a Unicode full-block QR picture to the kick message so **server-only/vanilla clients** get a scannable QR, while a client with the same jar replaces the screen with a fitted branded layout and QR card. `client`: no block rows for vanilla (styled text only). `off`: no QR. Unknown values fall back to `text`. |
