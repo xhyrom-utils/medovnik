@@ -6,10 +6,8 @@ import { currentUser } from "../http";
 import { normalizeMcName } from "../validation";
 
 const MCSTATUS_API = "https://api.mcstatus.io/v2/status/java/";
-const MOJANG_PROFILE_API = "https://api.mojang.com/users/profiles/minecraft/";
-const CRAFATAR_AVATAR_API = "https://crafatar.com/avatars/";
+const MCHEADS_AVATAR_API = "https://mc-heads.net/avatar/";
 const USER_AGENT = "medovnik-www/1.0 (+https://medovnik.xhyrom.dev)";
-const UUID_RE = /^[0-9a-f]{32}$/i;
 const AVATAR_CACHE_SECONDS = 86_400;
 const AVATAR_MISS_CACHE_SECONDS = 300;
 const STATUS_CACHE_SECONDS = 60;
@@ -149,19 +147,8 @@ export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps
     if (mcName === null) return avatarNotFound();
 
     try {
-      const profileRes = await deps.fetch(`${MOJANG_PROFILE_API}${encodeURIComponent(mcName)}`, {
-        headers: { Accept: "application/json", "User-Agent": USER_AGENT },
-        cf: { cacheEverything: true, cacheTtl: AVATAR_CACHE_SECONDS },
-      });
-      if (!profileRes.ok) return avatarNotFound();
-
-      const profile: unknown = await profileRes.json();
-      const record = asRecord(profile);
-      const uuid = record !== null && typeof record.id === "string" ? record.id : "";
-      if (!UUID_RE.test(uuid)) return avatarNotFound();
-
-      const avatarRes = await deps.fetch(`${CRAFATAR_AVATAR_API}${uuid.toLowerCase()}?size=64&overlay`, {
-        headers: { Accept: "image/png", "User-Agent": USER_AGENT },
+      const avatarRes = await deps.fetch(`${MCHEADS_AVATAR_API}${encodeURIComponent(mcName)}/64`, {
+        headers: { Accept: "image/png,image/*;q=0.8", "User-Agent": USER_AGENT },
         cf: { cacheEverything: true, cacheTtl: AVATAR_CACHE_SECONDS },
       });
       const contentType = (avatarRes.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();

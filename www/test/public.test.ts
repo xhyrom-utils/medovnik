@@ -7,7 +7,6 @@ import { ADMIN_ID, BASE, FRIEND_ID, OTHER_ID, cookieFor, makeApp, resetPlayers }
 const SEED_NOW = "2026-01-01T00:00:00.000Z";
 const ZOMBIE_ID = "400000000000000004";
 const STATUS_URL = "https://api.mcstatus.io/v2/status/java/mc.example.test";
-const UUID = "069a79f444e94726a5befca90e38aaf5";
 
 function requestUrl(input: RequestInfo | URL): string {
   return typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -221,21 +220,18 @@ describe("GET /api/players", () => {
 
 describe("GET /api/avatar/:mcName", () => {
   const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const AVATAR_URL = "https://mc-heads.net/avatar/Notch/64";
 
   function avatarFetch(handler: (url: string) => Response | undefined) {
     return upstreamFetch(handler);
   }
 
-  it("proxies the skin head from Mojang + Crafatar with long cache headers", async () => {
-    const fetchMock = avatarFetch((url) => {
-      if (url === `https://api.mojang.com/users/profiles/minecraft/Notch`) {
-        return jsonResponse({ id: UUID, name: "Notch" });
-      }
-      if (url === `https://crafatar.com/avatars/${UUID}?size=64&overlay`) {
-        return new Response(PNG_BYTES, { status: 200, headers: { "Content-Type": "image/png" } });
-      }
-      return undefined;
-    });
+  it("proxies the skin head from mc-heads with long cache headers", async () => {
+    const fetchMock = avatarFetch((url) =>
+      url === AVATAR_URL
+        ? new Response(PNG_BYTES, { status: 200, headers: { "Content-Type": "image/png" } })
+        : undefined,
+    );
     const app = makeApp({ fetch: fetchMock });
 
     const res = await app.request(`${BASE}/api/avatar/Notch`, {}, env);
@@ -245,24 +241,8 @@ describe("GET /api/avatar/:mcName", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400, immutable");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG_BYTES);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe("https://api.mojang.com/users/profiles/minecraft/Notch");
-    expect(requestUrl(fetchMock.mock.calls[1]![0])).toBe(
-      `https://crafatar.com/avatars/${UUID}?size=64&overlay`,
-    );
-  });
-
-  it("returns 404 for a username without a premium profile and skips Crafatar", async () => {
-    const fetchMock = avatarFetch((url) =>
-      url.startsWith("https://api.mojang.com/") ? new Response(null, { status: 404 }) : undefined,
-    );
-    const app = makeApp({ fetch: fetchMock });
-
-    const res = await app.request(`${BASE}/api/avatar/NotARealPlayer`, {}, env);
-
-    expect(res.status).toBe(404);
-    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(AVATAR_URL);
   });
 
   it("rejects invalid usernames without calling upstream services", async () => {
@@ -275,33 +255,32 @@ describe("GET /api/avatar/:mcName", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("returns 404 when Mojang returns an invalid uuid or Crafatar fails", async () => {
-    const badUuid = makeApp({
-      fetch: avatarFetch((url) =>
-        url.startsWith("https://api.mojang.com/") ? jsonResponse({ id: "not-a-uuid" }) : undefined,
-      ),
-    });
-    expect((await badUuid.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
-
-    const crafatarDown = makeApp({
-      fetch: avatarFetch((url) => {
-        if (url.startsWith("https://api.mojang.com/")) return jsonResponse({ id: UUID });
-        if (url.startsWith("https://crafatar.com/")) return new Response("nope", { status: 503 });
-        return undefined;
-      }),
-    });
-    expect((await crafatarDown.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+  it("returns 404 when mc-heads fails, returns HTML or an empty body", async () => {
+    const fetchMock = avatarFetch((url) =>
+      url.startsWith("https://mc-heads.net/") ? new Response("nope", { status: 503 }) : undefined,
+    );
+    const app = makeApp({ fetch: fetchMock });
+    const res = await app.request(`${BASE}/api/avatar/Notch`, {}, env);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
 
     const htmlInsteadOfImage = makeApp({
-      fetch: avatarFetch((url) => {
-        if (url.startsWith("https://api.mojang.com/")) return jsonResponse({ id: UUID });
-        if (url.startsWith("https://crafatar.com/")) {
-          return new Response("<html>rate limited</html>", { status: 200, headers: { "Content-Type": "text/html" } });
-        }
-        return undefined;
-      }),
+      fetch: avatarFetch((url) =>
+        url.startsWith("https://mc-heads.net/")
+          ? new Response("<html>rate limited</html>", { status: 200, headers: { "Content-Type": "text/html" } })
+          : undefined,
+      ),
     });
     expect((await htmlInsteadOfImage.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
+
+    const emptyBody = makeApp({
+      fetch: avatarFetch((url) =>
+        url.startsWith("https://mc-heads.net/")
+          ? new Response(new Uint8Array(), { status: 200, headers: { "Content-Type": "image/png" } })
+          : undefined,
+      ),
+    });
+    expect((await emptyBody.request(`${BASE}/api/avatar/Notch`, {}, env)).status).toBe(404);
 
     const throwing = makeApp({
       fetch: vi.fn<typeof fetch>(async () => {

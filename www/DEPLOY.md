@@ -197,10 +197,10 @@ Set `apiKey` to the same value as `PLUGIN_API_KEY`, then restart:
 
 ## 9. Player heads and online status
 
-- `GET /api/avatar/<MinecraftUsername>` resolves the username through Mojang (`api.mojang.com`) and proxies the 64px skin head from Crafatar (`crafatar.com`), cached for 24h. If the username has no premium profile, the endpoint returns 404 and the UI falls back to `www/public/assets/head-default.svg` (a default Minecraft head) — never to a Discord avatar or letter.
+- `GET /api/avatar/<MinecraftUsername>` proxies the 64px skin head from mc-heads.net (`mc-heads.net/avatar/<name>/64`), cached for 24h. If the provider fails or returns a non-image, the endpoint returns 404 and the UI falls back to `www/public/assets/head-default.svg` (a default Minecraft head) — never to a Discord avatar or letter.
 - `GET /api/players` requires a Discord session and only answers for players linked to a Minecraft username on the list (or admins): signed-out requests get `401`, other signed-in users get `403`, before any status lookup happens. It returns linked Minecraft usernames, an online flag per player, and the server's online/max counts. No IPs or Discord IDs are exposed. The landing-page roster section is hidden until this request succeeds.
 - Online status comes from `api.mcstatus.io` (Worker-side fetch, cached 60s) for `MC_SERVER_ADDRESS` / `MC_SERVER_PORT`. A player is marked online when their username appears in the server's status player sample (vanilla includes up to 12 online names); the badge also shows server online/offline and the total player count. If the server is offline or the status API fails, everyone shows offline and the player list still renders.
-- The Worker needs outbound HTTPS access to `api.mojang.com`, `crafatar.com` and `api.mcstatus.io` (allowed by default on Cloudflare Workers). No extra variables are required.
+- The Worker needs outbound HTTPS access to `mc-heads.net` and `api.mcstatus.io` (allowed by default on Cloudflare Workers). No extra variables are required.
 
 ---
 
