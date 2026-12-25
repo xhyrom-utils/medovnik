@@ -144,7 +144,8 @@
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
 
-/* ---------- public players roster ---------- */
+/* ---------- players roster (authorized players only) ---------- */
+.players-public[hidden]{display:none}
 .players-public{position:relative;background:var(--dough-950);padding:88px 0 18px}
 .players-public__head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:30px}
 .players-public .h2{color:var(--icing-50);text-shadow:4px 4px 0 #5e2f15}

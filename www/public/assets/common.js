@@ -164,26 +164,29 @@ export function createAvatar(user, extraClass = "") {
   return img;
 }
 
+const DEFAULT_PLAYER_HEAD = "/assets/head-default.svg";
+
 /**
- * Minecraft skin head (via the same-origin /api/avatar proxy) with graceful fallbacks:
- * missing premium profile -> Discord avatar (if any) -> coloured initial.
+ * Minecraft skin head via the same-origin /api/avatar proxy. If the username has no premium
+ * skin (or the lookup fails), fall back to a default Minecraft head instead of an initial.
  */
-export function createPlayerHead(mcName, fallbackUser = {}, extraClass = "") {
+export function createPlayerHead(mcName, extraClass = "") {
   const name = typeof mcName === "string" ? mcName.trim() : "";
-  if (!name) return createAvatar(fallbackUser, extraClass);
   const img = document.createElement("img");
   img.className = withExtra("avatar avatar--img avatar--head", extraClass);
-  img.src = `/api/avatar/${encodeURIComponent(name)}`;
+  img.src = name ? `/api/avatar/${encodeURIComponent(name)}` : DEFAULT_PLAYER_HEAD;
   img.alt = "";
   img.width = 64;
   img.height = 64;
-  img.addEventListener(
-    "error",
-    () => {
-      img.replaceWith(createAvatar(fallbackUser, extraClass));
-    },
-    { once: true },
-  );
+  if (name) {
+    img.addEventListener(
+      "error",
+      () => {
+        img.src = DEFAULT_PLAYER_HEAD;
+      },
+      { once: true },
+    );
+  }
   return img;
 }
 

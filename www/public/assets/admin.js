@@ -375,18 +375,7 @@ function renderAdmin(me) {
 
     const who = el("div", "player__who");
     who.setAttribute("role", "cell");
-    who.appendChild(
-      createPlayerHead(
-        player.mcName,
-        {
-          id: player.discordId,
-          displayName: player.mcName,
-          avatarUrl: player.discordAvatarUrl,
-          username: player.discordUsername ?? player.discordId,
-        },
-        "",
-      ),
-    );
+    who.appendChild(createPlayerHead(player.mcName, ""));
     const whoText = el("div");
     whoText.appendChild(el("div", "player__nick", player.mcName));
     const discord = el("p", "player__discord");

@@ -197,8 +197,8 @@ Set `apiKey` to the same value as `PLUGIN_API_KEY`, then restart:
 
 ## 9. Player heads and online status
 
-- `GET /api/avatar/<MinecraftUsername>` resolves the username through Mojang (`api.mojang.com`) and proxies the 64px skin head from Crafatar (`crafatar.com`), cached for 24h. If the username has no premium profile, the endpoint returns 404 and the UI falls back to a coloured initial (or the player's Discord avatar in admin).
-- `GET /api/players` is public and returns only non-sensitive data: linked Minecraft usernames, an online flag per player, and the server's online/max counts. No IPs or Discord IDs are exposed.
+- `GET /api/avatar/<MinecraftUsername>` resolves the username through Mojang (`api.mojang.com`) and proxies the 64px skin head from Crafatar (`crafatar.com`), cached for 24h. If the username has no premium profile, the endpoint returns 404 and the UI falls back to `www/public/assets/head-default.svg` (a default Minecraft head) — never to a Discord avatar or letter.
+- `GET /api/players` requires a Discord session and only answers for players linked to a Minecraft username on the list (or admins): signed-out requests get `401`, other signed-in users get `403`, before any status lookup happens. It returns linked Minecraft usernames, an online flag per player, and the server's online/max counts. No IPs or Discord IDs are exposed. The landing-page roster section is hidden until this request succeeds.
 - Online status comes from `api.mcstatus.io` (Worker-side fetch, cached 60s) for `MC_SERVER_ADDRESS` / `MC_SERVER_PORT`. A player is marked online when their username appears in the server's status player sample (vanilla includes up to 12 online names); the badge also shows server online/offline and the total player count. If the server is offline or the status API fails, everyone shows offline and the player list still renders.
 - The Worker needs outbound HTTPS access to `api.mojang.com`, `crafatar.com` and `api.mcstatus.io` (allowed by default on Cloudflare Workers). No extra variables are required.
 

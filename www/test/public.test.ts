@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPlayer } from "../src/db";
 import type { Env } from "../src/env";
-import { BASE, FRIEND_ID, OTHER_ID, makeApp, resetPlayers } from "./helpers";
+import { ADMIN_ID, BASE, FRIEND_ID, OTHER_ID, cookieFor, makeApp, resetPlayers } from "./helpers";
 
 const SEED_NOW = "2026-01-01T00:00:00.000Z";
 const ZOMBIE_ID = "400000000000000004";
@@ -53,12 +53,52 @@ beforeEach(async () => {
 });
 
 describe("GET /api/players", () => {
-  it("returns public usernames with online state from the server status sample", async () => {
+  const UNLINKED_ID = "500000000000000005";
+
+  async function getPlayers(app: ReturnType<typeof makeApp>, customEnv: Env = env, userId = FRIEND_ID) {
+    const cookie = await cookieFor(env, userId);
+    return app.request(`${BASE}/api/players`, { headers: { Cookie: cookie } }, customEnv);
+  }
+
+  it("rejects signed-out visitors and skips the status lookup", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/players`, {}, env);
+
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects signed-in users who are not linked to a player and are not admins", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await getPlayers(app, env, UNLINKED_ID);
+
+    expect(res.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("allows admins without a linked player to view the roster", async () => {
+    await seedPlayers();
+    const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await getPlayers(app, env, ADMIN_ID);
+
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as PlayersBody).players).toHaveLength(3);
+  });
+
+  it("returns usernames with online state for a linked player", async () => {
     await seedPlayers();
     const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined));
     const app = makeApp({ fetch: fetchMock });
 
-    const res = await app.request(`${BASE}/api/players`, {}, env);
+    const res = await getPlayers(app);
 
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -92,7 +132,7 @@ describe("GET /api/players", () => {
     );
     const app = makeApp({ fetch: fetchMock });
 
-    const body = (await (await app.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    const body = (await (await getPlayers(app)).json()) as PlayersBody;
 
     expect(body.players).toEqual([
       { mcName: "Creeper", online: false },
@@ -107,7 +147,7 @@ describe("GET /api/players", () => {
       fetch: upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined)),
     });
 
-    const res = await app.request(`${BASE}/api/players`, {}, env);
+    const res = await getPlayers(app);
     const body = (await res.json()) as PlayersBody;
 
     expect(res.status).toBe(200);
@@ -122,31 +162,32 @@ describe("GET /api/players", () => {
         throw new Error("network down");
       }),
     });
-    const failingBody = (await (await failing.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    const failingBody = (await (await getPlayers(failing)).json()) as PlayersBody;
     expect(failingBody.status.online).toBe(false);
     expect(failingBody.players).toHaveLength(3);
 
     const badPayload = makeApp({
       fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("not json", { status: 200 }) : undefined)),
     });
-    const badBody = (await (await badPayload.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    const badBody = (await (await getPlayers(badPayload)).json()) as PlayersBody;
     expect(badBody.status.online).toBe(false);
     expect(badBody.players.every((player) => player.online === false)).toBe(true);
 
     const serverError = makeApp({
       fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("boom", { status: 502 }) : undefined)),
     });
-    const errorRes = await serverError.request(`${BASE}/api/players`, {}, env);
+    const errorRes = await getPlayers(serverError);
     expect(errorRes.status).toBe(200);
     expect(((await errorRes.json()) as PlayersBody).status.online).toBe(false);
   });
 
   it("uses a custom server port when configured", async () => {
+    await seedPlayers();
     const fetchMock = upstreamFetch((url) => (url.startsWith(STATUS_URL) ? jsonResponse({ online: false }) : undefined));
     const app = makeApp({ fetch: fetchMock });
     const customEnv = { ...env, MC_SERVER_PORT: "25566" } as Env;
 
-    await app.request(`${BASE}/api/players`, {}, customEnv);
+    await getPlayers(app, customEnv);
 
     expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(`${STATUS_URL}?port=25566`);
   });
@@ -157,7 +198,7 @@ describe("GET /api/players", () => {
     const app = makeApp({ fetch: fetchMock });
     const noServer = { ...env, MC_SERVER_ADDRESS: "" } as Env;
 
-    const res = await app.request(`${BASE}/api/players`, {}, noServer);
+    const res = await getPlayers(app, noServer);
     const body = (await res.json()) as PlayersBody;
 
     expect(res.status).toBe(200);
@@ -173,7 +214,7 @@ describe("GET /api/players", () => {
   it("returns an empty list when no players are linked", async () => {
     const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse({ online: false }) : undefined));
     const app = makeApp({ fetch: fetchMock });
-    const body = (await (await app.request(`${BASE}/api/players`, {}, env)).json()) as PlayersBody;
+    const body = (await (await getPlayers(app, env, ADMIN_ID)).json()) as PlayersBody;
     expect(body.players).toEqual([]);
   });
 });

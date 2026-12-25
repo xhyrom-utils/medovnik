@@ -34,9 +34,7 @@ function el(tag, className = "", text) {
 function playerRow(player) {
   const row = el("li", `roster__player ${player.online ? "is-online" : "is-offline"}`);
   const name = typeof player.mcName === "string" ? player.mcName : "";
-  row.appendChild(
-    createPlayerHead(name, { id: name, displayName: name, avatarUrl: null }, "roster__avatar"),
-  );
+  row.appendChild(createPlayerHead(name, "roster__avatar"));
   row.appendChild(el("span", "roster__name", name));
   const state = el("span", "roster__state");
   const dot = el("span", "roster__dot");
@@ -52,17 +50,16 @@ async function loadPlayers() {
   const pillText = document.getElementById("server-pill-text");
   if (!list || !pill || !pillText) return;
 
+  const section = document.getElementById("players");
   let data;
   try {
     data = await api("/api/players");
   } catch {
-    pill.dataset.state = "error";
-    pillText.textContent = "Status unavailable";
-    list.replaceChildren(el("li", "roster__empty", "Couldn't load players. Refresh to try again."));
-    list.setAttribute("aria-busy", "false");
+    // Signed-out or non-linked visitors do not see the roster.
     return;
   }
 
+  if (section) section.hidden = false;
   const status = data && typeof data.status === "object" && data.status !== null ? data.status : {};
   const players = data && Array.isArray(data.players) ? data.players : [];
   const online = status.online === true;

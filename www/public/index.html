@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medovník — server access via Discord</title>
-<meta name="description" content="A private Minecraft server for our friends. Medovník remembers your IP, so when it changes you just sign in with Discord and keep playing.">
+<meta name="description" content="A private Minecraft server for our friends. Medovník verifies it's really you through Discord, so you can join and keep playing.">
 <link rel="icon" href="/assets/art/logo-heart.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/home.css">
@@ -31,7 +31,7 @@
     <div class="container hero__grid">
       <div class="hero__copy">
         <h1 class="hero__title" id="hero-title"><span>Medovník</span><span>remembers</span><span>you.</span></h1>
-        <p class="hero__lead">A private Minecraft server for our friends. When your IP changes, you no longer have to message the admin — Medovník remembers it.</p>
+        <p class="hero__lead">A private Minecraft server for our friends. Sign in with Discord and Medovník verifies your access — no messaging the admin.</p>
         <div class="hero__actions">
           <a class="btn" href="/auth/login" data-cta="primary">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
@@ -43,7 +43,7 @@
         </div>
         <p class="hero__note">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v2h2v4h2v8H1V7h2V3h2V1zm2 2v4h2V3H7zm-2 7v4h6V10H5z"/></svg>
-          Only you and the admin can see your IP.
+          Verification keeps the server just for our friends.
         </p>
       </div>
 
@@ -61,8 +61,8 @@
               <svg viewBox="0 0 16 16"><path d="M2 8h3v2h2v2h2V8h2V6h2V4h3v3h-2v2h-2v2H9v2H5v-2H3V9H2z"/></svg>
             </span>
             <span>
-              <span class="art-tag__label">IP allowed</span>
-              <span class="art-tag__value">85.248.12.34</span>
+              <span class="art-tag__label">Access verified</span>
+              <span class="art-tag__value">Welcome back</span>
             </span>
           </div>
         </div>
@@ -92,8 +92,8 @@
             <span class="step__num" aria-hidden="true">2</span>
             <img class="step__icon pix" src="/assets/art/icon-globe.svg" width="96" height="72" alt="" aria-hidden="true">
           </div>
-          <h3 class="step__title">Your IP saves itself</h3>
-          <p class="step__text">After you sign in, we detect your current IPv4 and store it with your Minecraft username. Nothing to copy.</p>
+          <h3 class="step__title">We verify it's you</h3>
+          <p class="step__text">After you sign in, Medovník links your Discord account to your Minecraft username. Nothing to copy.</p>
         </article>
         <article class="step">
           <div class="step__top">
@@ -101,18 +101,18 @@
             <img class="step__icon pix" src="/assets/art/icon-pick.svg" width="80" height="80" alt="" aria-hidden="true">
           </div>
           <h3 class="step__title">Join and play</h3>
-          <p class="step__text">The server checks your IP when you connect. If it changes, sign in again and Medovník updates it.</p>
+          <p class="step__text">The server verifies your access when you connect. If something changes, just sign in again.</p>
         </article>
       </div>
 
       <p class="steps__foot">
         <img class="pix" src="/assets/art/bee.svg" width="39" height="30" alt="" aria-hidden="true">
-        No admin, no waiting. Your IP is stored only with your nick.
+        No admin, no waiting. Verification happens automatically.
       </p>
     </div>
   </section>
 
-  <section class="players-public" id="players" aria-labelledby="players-title">
+  <section class="players-public" id="players" aria-labelledby="players-title" hidden>
     <div class="container">
       <div class="players-public__head">
         <div>
@@ -138,16 +138,16 @@
       </div>
       <div class="faq__list">
         <details open>
-          <summary>Do I need to update my IP every time I connect?<span class="faq__plus" aria-hidden="true"></span></summary>
-          <p class="faq__answer">No. Only when your IP changes — for example after a router restart, switching to mobile data, or coming back from another network. Every time you open your profile, the current IP is saved automatically.</p>
+          <summary>Do I need to verify every time I connect?<span class="faq__plus" aria-hidden="true"></span></summary>
+          <p class="faq__answer">No. Once your Discord is linked to your Minecraft username, Medovník checks it automatically. If you're connecting from somewhere new, just sign in again and open your profile.</p>
         </details>
         <details>
-          <summary>Why won't the server let me in even after updating?<span class="faq__plus" aria-hidden="true"></span></summary>
-          <p class="faq__answer">Most often the browser and the game are on different networks: for example, you're on Wi-Fi but the game goes through a VPN or mobile data. Turn off the VPN, connect both to the same network and click <strong>Update IP</strong>. If it still doesn't work, message the admin — they can overwrite your IP manually.</p>
+          <summary>Why won't the server let me in even after signing in?<span class="faq__plus" aria-hidden="true"></span></summary>
+          <p class="faq__answer">Most often the browser and the game are on different networks or connections. Make sure both use the same connection, sign in again and open your profile. If it still doesn't work, message the admin.</p>
         </details>
         <details>
-          <summary>Who can see my IP address?<span class="faq__plus" aria-hidden="true"></span></summary>
-          <p class="faq__answer">You and the server admin. Your IP is stored only for your nick and used solely to verify game logins. We never publish it.</p>
+          <summary>What does Medovník store about me?<span class="faq__plus" aria-hidden="true"></span></summary>
+          <p class="faq__answer">Your Minecraft username and linked Discord account, plus the access details needed to verify game logins. Only you and the server admin can see them. We never publish them.</p>
         </details>
         <details>
           <summary>What if Discord sign-in doesn't work?<span class="faq__plus" aria-hidden="true"></span></summary>

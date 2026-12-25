@@ -1,7 +1,8 @@
 import type { Hono } from "hono";
-import { listPlayers } from "../db";
+import { getPlayerByDiscordId, listPlayers } from "../db";
 import type { AppDeps } from "../deps";
 import { readConfig, type Env } from "../env";
+import { currentUser } from "../http";
 import { normalizeMcName } from "../validation";
 
 const MCSTATUS_API = "https://api.mcstatus.io/v2/status/java/";
@@ -12,6 +13,8 @@ const UUID_RE = /^[0-9a-f]{32}$/i;
 const AVATAR_CACHE_SECONDS = 86_400;
 const AVATAR_MISS_CACHE_SECONDS = 300;
 const STATUS_CACHE_SECONDS = 60;
+const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
+const FORBIDDEN_MESSAGE = "Only players linked to Medovník can see who is online.";
 
 interface ServerStatus {
   online: boolean;
@@ -99,12 +102,22 @@ function avatarNotFound(): Response {
 }
 
 /**
- * Public, non-sensitive player information: Minecraft usernames and whether the server's status
- * sample lists them as online. No IPs, Discord IDs, or timestamps leave this endpoint.
+ * Player roster and online state, limited to signed-in players who are linked to a Minecraft
+ * username on the list (or admins). No IPs, Discord IDs, or timestamps leave this endpoint.
  */
 export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps): void {
   app.get("/api/players", async (c) => {
     const cfg = readConfig(c.env);
+    const session = await currentUser(c, cfg, deps.now());
+    if (session === null) {
+      return c.json({ error: "unauthorized", message: UNAUTHORIZED_MESSAGE }, 401);
+    }
+
+    const linked = await getPlayerByDiscordId(c.env.DB, session.uid);
+    if (linked === null && !cfg.adminIds.includes(session.uid)) {
+      return c.json({ error: "forbidden", message: FORBIDDEN_MESSAGE }, 403);
+    }
+
     const rows = await listPlayers(c.env.DB);
 
     let status = OFFLINE_STATUS;
