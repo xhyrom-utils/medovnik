@@ -1,5 +1,5 @@
 // Generates the site's pixel-art SVGs into public/assets/art/.
-// Run with `npm run art`. Every pixel map is validated before it is written.
+// Run with `bun run art`. Every pixel map is validated before it is written.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -5,25 +5,26 @@
   "description": "Medovník — private Minecraft server access via Discord and IP verification (Cloudflare Worker site + Fabric mod)",
   "license": "Apache-2.0",
   "author": "Jozef Steinhübl",
+  "packageManager": "bun@1.3.6",
   "workspaces": [
     "www"
   ],
   "engines": {
-    "node": ">=24"
+    "bun": ">=1.3.0"
   },
   "scripts": {
-    "dev": "npm run dev --workspace=medovnik-www",
-    "art": "npm run art --workspace=medovnik-www",
-    "db:migrate:local": "npm run db:migrate:local --workspace=medovnik-www",
-    "db:migrate:remote": "npm run db:migrate:remote --workspace=medovnik-www",
-    "deploy:www": "npm run deploy --workspace=medovnik-www",
-    "typecheck": "npm run typecheck --workspace=medovnik-www",
-    "test:www": "npm run test --workspace=medovnik-www",
+    "dev": "bun run --cwd www dev",
+    "art": "bun run --cwd www art",
+    "db:migrate:local": "bun run --cwd www db:migrate:local",
+    "db:migrate:remote": "bun run --cwd www db:migrate:remote",
+    "deploy:www": "bun run --cwd www deploy",
+    "typecheck": "bun run --cwd www typecheck",
+    "test:www": "bun run --cwd www test",
     "test:mod": "cd mod && ./gradlew test --console=plain",
-    "test": "npm run test:www && npm run test:mod",
-    "build:www": "npm run build --workspace=medovnik-www",
+    "test": "bun run test:www && bun run test:mod",
+    "build:www": "bun run --cwd www build",
     "build:mod": "cd mod && ./gradlew build --console=plain",
-    "build": "npm run build:www && npm run build:mod",
-    "check": "npm run typecheck && npm test && npm run build"
+    "build": "bun run build:www && bun run build:mod",
+    "check": "bun run typecheck && bun run test && bun run build"
   }
 }

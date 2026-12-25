@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Local development helper: prints a signed `medovnik_session` cookie for `curl`/browser tests.
 // Not a production route. Reads SESSION_SECRET from the environment first, then from www/.dev.vars.
 

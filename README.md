@@ -7,13 +7,13 @@
 ## Development
 
 ```bash
-npm install
-npm run dev        # local site on http://localhost:8787
-npm test           # www + mod tests
-npm run build      # site bundle + mod jar
+bun install
+bun run dev        # local site on http://localhost:8787
+bun run test       # www + mod tests
+bun run build      # site bundle + mod jar
 ```
 
-Copy `www/.dev.vars.example` to `www/.dev.vars` and fill in the Discord credentials and secrets before running locally. The mod jar is built to `mod/build/libs/medovnik-auth-1.0.0.jar`.
+Copy `www/.dev.vars.example` to `www/.dev.vars` and fill in the Discord credentials and secrets before running locally. The mod jar is built to `mod/build/libs/medovnik-auth-1.0.0.jar`. See [`www/DEPLOY.md`](www/DEPLOY.md) for deployment.
 
 ## License
 
