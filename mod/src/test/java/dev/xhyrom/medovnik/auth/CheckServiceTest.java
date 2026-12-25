@@ -99,13 +99,13 @@ class CheckServiceTest {
     }
 
     @Test
-    void denyWithIpMismatchReturnsSlovakMessage() throws Exception {
+    void denyWithIpMismatchReturnsEnglishMessage() throws Exception {
         try (TestServer server = new TestServer(exchange -> respond(exchange, 200, "{\"allow\":false,\"reason\":\"ip_mismatch\"}"))) {
             CheckDecision decision = service(server, false, 2000).check(NICK, IP);
 
             assertFalse(decision.allow());
             assertEquals("ip_mismatch", decision.reason());
-            assertTrue(decision.message().contains("Tvoja IP sa nezhoduje s uloženou IP pre Samo_Nozky."));
+            assertTrue(decision.message().contains("Your IP doesn't match the IP saved for Samo_Nozky."));
             assertTrue(decision.message().contains(SITE_URL));
             assertFalse(decision.message().contains(SITE_URL + "//"));
             assertEquals(Messages.deny("ip_mismatch", NICK, SITE_URL), decision.message());
@@ -113,27 +113,27 @@ class CheckServiceTest {
     }
 
     @Test
-    void denyNotLinkedReturnsSlovakMessage() throws Exception {
+    void denyNotLinkedReturnsEnglishMessage() throws Exception {
         try (TestServer server = new TestServer(exchange -> respond(exchange, 200, "{\"allow\":false,\"reason\":\"not_linked\"}"))) {
             CheckDecision decision = service(server, false, 2000).check(NICK, IP);
 
             assertFalse(decision.allow());
             assertEquals("not_linked", decision.reason());
-            assertTrue(decision.message().contains("Tento Minecraft nick nie je prepojený cez Medovník."));
+            assertTrue(decision.message().contains("This Minecraft nick isn't linked through Medovník."));
             assertTrue(decision.message().contains(SITE_URL));
             assertEquals(Messages.deny("not_linked", NICK, SITE_URL), decision.message());
         }
     }
 
     @Test
-    void denyNoIpReturnsSlovakMessage() throws Exception {
+    void denyNoIpReturnsEnglishMessage() throws Exception {
         try (TestServer server = new TestServer(exchange -> respond(exchange, 200, "{\"allow\":false,\"reason\":\"no_ip\"}"))) {
             CheckDecision decision = service(server, false, 2000).check(NICK, IP);
 
             assertFalse(decision.allow());
             assertEquals("no_ip", decision.reason());
             assertTrue(decision.message().contains(NICK));
-            assertTrue(decision.message().contains("Pre nick Samo_Nozky ešte nemáme uloženú IP."));
+            assertTrue(decision.message().contains("We don't have an IP saved for Samo_Nozky yet."));
             assertTrue(decision.message().contains(SITE_URL));
             assertEquals(Messages.deny("no_ip", NICK, SITE_URL), decision.message());
         }

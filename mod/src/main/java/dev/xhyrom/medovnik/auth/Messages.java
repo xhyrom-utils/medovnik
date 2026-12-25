@@ -11,25 +11,25 @@ public final class Messages {
             return unknown(url);
         }
         return switch (reason) {
-            case "not_linked" -> "Tento Minecraft nick nie je prepojený cez Medovník. Prihlás sa na " + url + ".";
-            case "no_ip" -> "Pre nick " + safeNick
-                    + " ešte nemáme uloženú IP. Prihlás sa na " + url + " a aktualizuj si ju.";
-            case "ip_mismatch" -> "Tvoja IP sa nezhoduje s uloženou IP pre " + safeNick
-                    + ". Prihlás sa na " + url + " a aktualizuj si ju.";
+            case "not_linked" -> "This Minecraft nick isn't linked through Medovník. Sign in at " + url + ".";
+            case "no_ip" -> "We don't have an IP saved for " + safeNick
+                    + " yet. Sign in at " + url + " to update it.";
+            case "ip_mismatch" -> "Your IP doesn't match the IP saved for " + safeNick
+                    + ". Sign in at " + url + " to update it.";
             default -> unknown(url);
         };
     }
 
     public static String unavailable() {
-        return "Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.";
+        return "Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.";
     }
 
     public static String missingConfig() {
-        return "Vstup cez Medovník nie je nakonfigurovaný. Ozvi sa adminovi.";
+        return "Medovník access isn't configured yet. Please contact the admin.";
     }
 
     private static String unknown(String url) {
-        return "Vstup cez Medovník bol zamietnutý. Prihlás sa na " + url + " a skontroluj si svoj účet.";
+        return "Access through Medovník was denied. Sign in at " + url + " and check your account.";
     }
 
     private static String normalizeSiteUrl(String siteUrl) {

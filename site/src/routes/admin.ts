@@ -16,18 +16,18 @@ import type { SessionUser } from "../session";
 import { normalizeDiscordId, normalizeMcName } from "../validation";
 
 const INVALID_MC_NAME_MESSAGE =
-  "Minecraft nick musí mať 3–16 znakov (písmená, číslice, podčiarkovník).";
+  "Minecraft nick must be 3–16 characters (letters, numbers, underscore).";
 const INVALID_DISCORD_ID_MESSAGE =
-  "Discord ID je číslo účtu (17–20 číslic), nie meno s @.";
-const INVALID_IP_MESSAGE = "IP adresa nemá správny tvar. Príklad: 85.248.12.34.";
-const INVALID_REQUEST_MESSAGE = "Požiadavka nemá správny tvar.";
-const NICK_TAKEN_MESSAGE = "Tento Minecraft nick už je prepojený s iným účtom.";
-const NOT_FOUND_MESSAGE = "Tento hráč už v zozname nie je.";
-const UNAUTHORIZED_MESSAGE = "Prihlás sa Discordom.";
-const FORBIDDEN_MESSAGE = "Táto stránka je len pre admina.";
+  "Discord ID is the numeric account ID (17–20 digits), not a name with @.";
+const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
+const INVALID_REQUEST_MESSAGE = "The request is malformed.";
+const NICK_TAKEN_MESSAGE = "This Minecraft nick is already linked to another account.";
+const NOT_FOUND_MESSAGE = "That player is no longer on the list.";
+const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
+const FORBIDDEN_MESSAGE = "This page is for the admin only.";
 
 function discordTakenMessage(mcName: string): string {
-  return `Tento Discord účet už je prepojený s nickom ${mcName}.`;
+  return `This Discord account is already linked to the nick ${mcName}.`;
 }
 
 async function requireAdmin(

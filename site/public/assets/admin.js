@@ -19,10 +19,10 @@ const DISCORD_ID_RE = /^\d{17,20}$/;
 const IPV4_RE = /^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/;
 
 const INVALID_MC_NAME_MESSAGE =
-  "Minecraft nick musí mať 3–16 znakov (písmená, číslice, podčiarkovník).";
+  "Minecraft nick must be 3–16 characters (letters, numbers, underscore).";
 const INVALID_DISCORD_ID_MESSAGE =
-  "Discord ID je číslo účtu (17–20 číslic), nie meno s @.";
-const INVALID_IP_MESSAGE = "IP adresa nemá správny tvar. Príklad: 85.248.12.34.";
+  "Discord ID is the numeric account ID (17–20 digits), not a name with @.";
+const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
 
 const root = document.getElementById("admin-root");
 const navActions = document.getElementById("nav-actions");
@@ -86,7 +86,7 @@ function createAlertAction(label, onClick) {
 
 function setNavLogin() {
   navActions.replaceChildren();
-  const link = el("a", "btn btn--small", "Prihlásiť sa");
+  const link = el("a", "btn btn--small", "Sign in");
   link.href = "/auth/login?next=/admin";
   navActions.appendChild(link);
 }
@@ -94,7 +94,7 @@ function setNavLogin() {
 function setNavUser(me, { admin = false } = {}) {
   navActions.replaceChildren();
   if (admin) {
-    const home = el("a", "nav__link", "Domov");
+    const home = el("a", "nav__link", "Home");
     home.href = "/";
     navActions.appendChild(home);
   }
@@ -105,7 +105,7 @@ function setNavUser(me, { admin = false } = {}) {
   chip.appendChild(el("span", "user-name", userName(me.user)));
   wrap.appendChild(chip);
 
-  const logout = el("button", "btn btn--small btn--ghost-small", "Odhlásiť");
+  const logout = el("button", "btn btn--small btn--ghost-small", "Sign out");
   logout.type = "button";
   logout.setAttribute("data-logout", "");
   wrap.appendChild(logout);
@@ -115,7 +115,7 @@ function setNavUser(me, { admin = false } = {}) {
 function renderLoading() {
   viewToken++;
   navActions.replaceChildren();
-  root.replaceChildren(skeletonView("Načítavam administráciu…"));
+  root.replaceChildren(skeletonView("Loading admin…"));
 }
 
 function renderLoggedOut() {
@@ -124,15 +124,15 @@ function renderLoggedOut() {
   setNavLogin();
   root.replaceChildren();
   const card = el("section", "state-card logged-out");
-  card.appendChild(el("h1", "state-card__title", "Prihlás sa ako admin."));
+  card.appendChild(el("h1", "state-card__title", "Sign in as admin."));
   card.appendChild(
     el(
       "p",
       "state-card__text",
-      "Administrácia je dostupná len po prihlásení cez Discord. Po prihlásení sa vrátiš späť do administrácie.",
+      "Admin is only available after signing in with Discord. You'll be brought back to admin afterwards.",
     ),
   );
-  const cta = el("a", "btn", "Prihlásiť cez Discord");
+  const cta = el("a", "btn", "Sign in with Discord");
   cta.href = "/auth/login?next=/admin";
   card.appendChild(cta);
   root.appendChild(card);
@@ -145,15 +145,15 @@ function renderForbidden(me) {
   else setNavLogin();
   root.replaceChildren();
   const card = el("section", "state-card logged-out");
-  card.appendChild(el("h1", "state-card__title", "Táto stránka je len pre admina."));
+  card.appendChild(el("h1", "state-card__title", "This page is for the admin only."));
   card.appendChild(
     el(
       "p",
       "state-card__text",
-      "Prihlás sa Discord účtom, ktorý má prístup do administrácie.",
+      "Sign in with the Discord account that has admin access.",
     ),
   );
-  const home = el("a", "btn", "Späť domov");
+  const home = el("a", "btn", "Back home");
   home.href = "/";
   card.appendChild(home);
   root.appendChild(card);
@@ -164,8 +164,8 @@ function renderLoadError() {
   navActions.replaceChildren();
   const alert = createAlert(
     "error",
-    "Administráciu sa nepodarilo načítať. Skús to znova.",
-    createAlertAction("Skúsiť znova", () => window.location.reload()),
+    "Couldn't load admin. Please try again.",
+    createAlertAction("Try again", () => window.location.reload()),
   );
   root.replaceChildren(alert);
 }
@@ -173,14 +173,14 @@ function renderLoadError() {
 function createTableHead() {
   const row = el("div", "player-row player-row--head");
   row.setAttribute("role", "row");
-  for (const label of ["Hráč", "IP adresa", "Aktualizované"]) {
+  for (const label of ["Player", "IP address", "Updated"]) {
     const cell = el("span", "", label);
     cell.setAttribute("role", "columnheader");
     row.appendChild(cell);
   }
   const actions = el("span");
   actions.setAttribute("role", "columnheader");
-  actions.appendChild(el("span", "sr-only", "Akcie"));
+  actions.appendChild(el("span", "sr-only", "Actions"));
   row.appendChild(actions);
   return row;
 }
@@ -196,7 +196,7 @@ function createEmptyState() {
   bee.setAttribute("aria-hidden", "true");
   empty.appendChild(bee);
   const text = el("p");
-  text.append(strong("Zatiaľ žiadni hráči."), " Pridaj prvého formulárom vyššie.");
+  text.append(strong("No players yet."), " Add the first one using the form above.");
   empty.appendChild(text);
   return empty;
 }
@@ -206,7 +206,7 @@ function createField({ id, name, label, optional = false, ...inputProps }) {
   const labelEl = el("label", "", label);
   labelEl.htmlFor = id;
   if (optional) {
-    labelEl.append(" ", el("span", "field__optional", "(nepovinné)"));
+    labelEl.append(" ", el("span", "field__optional", "(optional)"));
   }
   field.appendChild(labelEl);
   const input = document.createElement("input");
@@ -230,12 +230,12 @@ function renderAdmin(me) {
 
   const head = el("div", "admin-head");
   const headText = el("div");
-  headText.appendChild(el("h1", "h1", "Hráči"));
+  headText.appendChild(el("h1", "h1", "Players"));
   headText.appendChild(
     el(
       "p",
       "",
-      "Pridaj dvojicu Discord účet a Minecraft nick. IP adresu si Medovník od hráča vezme sám, keď sa prvýkrát prihlási. Ty ju môžeš kedykoľvek prepísať.",
+      "Add a Discord account and Minecraft nick pair. Medovník picks up the player's IP automatically the first time they sign in. You can overwrite it at any time.",
     ),
   );
   head.appendChild(headText);
@@ -244,13 +244,13 @@ function renderAdmin(me) {
   panel.setAttribute("aria-labelledby", "add-title");
   const addTitle = el("h2", "add-form__title");
   addTitle.id = "add-title";
-  addTitle.append(createIcon(PLUS_PATH), document.createTextNode("Pridať hráča"));
+  addTitle.append(createIcon(PLUS_PATH), document.createTextNode("Add player"));
   panel.appendChild(addTitle);
   panel.appendChild(
     el(
       "p",
       "add-form__hint",
-      "Minecraft nick je ten, ktorý hráč zadáva pri pripojení. Discord ID je číslo účtu, nie meno s @.",
+      "Minecraft nick is what the player types when joining. Discord ID is the numeric account ID, not a name with @.",
     ),
   );
 
@@ -286,7 +286,7 @@ function renderAdmin(me) {
   submitBtn.type = "submit";
   const submitSpinner = el("span", "btn__spinner");
   submitSpinner.setAttribute("aria-hidden", "true");
-  const submitLabel = el("span", "btn__label", "Pridať hráča");
+  const submitLabel = el("span", "btn__label", "Add player");
   submitBtn.append(submitSpinner, createIcon(PLUS_PATH), submitLabel);
 
   form.append(mcField.field, discordField.field, ipField.field, submitBtn);
@@ -304,16 +304,16 @@ function renderAdmin(me) {
   panel.appendChild(addStatus);
 
   const help = el("details", "admin-help");
-  help.appendChild(el("summary", "", "Kde nájdem Discord ID?"));
+  help.appendChild(el("summary", "", "Where do I find the Discord ID?"));
   const helpText = el("p");
   helpText.append(
-    "V Discorde otvor ",
-    strong("Nastavenia → Pokročilé"),
-    " a zapni ",
-    strong("Vývojársky režim"),
-    ". Potom klikni pravým tlačidlom na kamaráta a zvoľ ",
-    strong("Kopírovať ID používateľa"),
-    ". Kamarát ti ho vie poslať aj sám: na svojom profile v Medovníku má tlačidlo na skopírovanie.",
+    "In Discord, open ",
+    strong("Settings → Advanced"),
+    " and enable ",
+    strong("Developer Mode"),
+    ". Then right-click the friend and choose ",
+    strong("Copy User ID"),
+    ". They can also send it to you themselves: their Medovník profile has a button to copy it.",
   );
   help.appendChild(helpText);
   panel.appendChild(help);
@@ -323,11 +323,11 @@ function renderAdmin(me) {
   const playersHead = el("div", "players__head");
   const playersTitle = el("h2", "players__title");
   playersTitle.id = "players-title";
-  playersTitle.append(document.createTextNode("Zoznam hráčov "));
+  playersTitle.append(document.createTextNode("Player list "));
   const playersCount = el("span", "players__count", "…");
   playersCount.id = "players-count";
   playersTitle.appendChild(playersCount);
-  const playersHint = el("p", "players__hint", "Zmeny sa prejavia okamžite, bez reštartu servera.");
+  const playersHint = el("p", "players__hint", "Changes take effect immediately, with no server restart.");
   playersHint.id = "players-hint";
   playersHead.append(playersTitle, playersHint);
   players.appendChild(playersHead);
@@ -341,9 +341,9 @@ function renderAdmin(me) {
   const playersBody = el("div", "players__table");
   playersBody.id = "players-body";
   playersBody.setAttribute("role", "table");
-  playersBody.setAttribute("aria-label", "Prepojení hráči");
+  playersBody.setAttribute("aria-label", "Linked players");
   playersBody.appendChild(createTableHead());
-  playersBody.appendChild(el("p", "loading-note", "Načítavam hráčov…"));
+  playersBody.appendChild(el("p", "loading-note", "Loading players…"));
   players.appendChild(playersBody);
 
   root.replaceChildren(head, panel, players);
@@ -364,7 +364,7 @@ function renderAdmin(me) {
       cell.textContent = player.ipv6;
     } else {
       cell.className = "player__ip player__ip--empty";
-      cell.textContent = "Ešte bez IP";
+      cell.textContent = "No IP yet";
     }
   }
 
@@ -416,19 +416,19 @@ function renderAdmin(me) {
       actionsCell.replaceChildren();
       const editBtn = el("button", "icon-btn");
       editBtn.type = "button";
-      editBtn.setAttribute("aria-label", `Upraviť IP hráča ${player.mcName}`);
+      editBtn.setAttribute("aria-label", `Edit IP for ${player.mcName}`);
       editBtn.append(
         createIcon(EDIT_PATH, { viewBox: "0 0 24 24" }),
-        document.createTextNode("Upraviť IP"),
+        document.createTextNode("Edit IP"),
       );
       editBtn.addEventListener("click", enterEdit);
 
       const deleteBtn = el("button", "icon-btn icon-btn--danger");
       deleteBtn.type = "button";
-      deleteBtn.setAttribute("aria-label", `Odstrániť hráča ${player.mcName}`);
+      deleteBtn.setAttribute("aria-label", `Remove player ${player.mcName}`);
       deleteBtn.append(
         createIcon(TRASH_PATH, { viewBox: "0 0 24 24" }),
-        document.createTextNode("Odstrániť"),
+        document.createTextNode("Remove"),
       );
       deleteBtn.addEventListener("click", enterDeleteConfirm);
 
@@ -445,13 +445,13 @@ function renderAdmin(me) {
       input.spellcheck = false;
       input.value = player.ipv4 || "";
       input.placeholder = "85.248.12.34";
-      input.setAttribute("aria-label", `Nová IPv4 adresa pre ${player.mcName}`);
+      input.setAttribute("aria-label", `New IPv4 address for ${player.mcName}`);
 
       const saveBtn = el("button", "icon-btn");
       saveBtn.type = "button";
-      const saveLabel = el("span", "", "Uložiť");
+      const saveLabel = el("span", "", "Save");
       saveBtn.append(createIcon(CHECK_PATH), saveLabel);
-      const cancelBtn = el("button", "icon-btn", "Zrušiť");
+      const cancelBtn = el("button", "icon-btn", "Cancel");
       cancelBtn.type = "button";
       const errorEl = el("p", "form-error");
       errorEl.setAttribute("role", "alert");
@@ -470,7 +470,7 @@ function renderAdmin(me) {
         const ipv4 = raw === "" ? null : raw;
         saveBtn.disabled = true;
         saveBtn.setAttribute("aria-busy", "true");
-        saveLabel.textContent = "Ukladám…";
+        saveLabel.textContent = "Saving…";
         try {
           await api(`/api/admin/players/${encodeURIComponent(player.mcName)}`, {
             method: "PATCH",
@@ -481,16 +481,16 @@ function renderAdmin(me) {
           if (token !== viewToken) return;
           setPlayersStatus(
             ipv4 === null
-              ? `IP pre ${player.mcName} vymazaná.`
-              : `IP pre ${player.mcName} uložená.`,
+              ? `IP for ${player.mcName} cleared.`
+              : `IP for ${player.mcName} saved.`,
           );
         } catch (err) {
           if (token !== viewToken) return;
           errorEl.textContent =
-            err instanceof ApiError ? err.message : "IP sa nepodarilo uložiť. Skús to znova.";
+            err instanceof ApiError ? err.message : "Couldn't save the IP. Please try again.";
           saveBtn.disabled = false;
           saveBtn.setAttribute("aria-busy", "false");
-          saveLabel.textContent = "Uložiť";
+          saveLabel.textContent = "Save";
         }
       }
 
@@ -512,13 +512,13 @@ function renderAdmin(me) {
     function enterDeleteConfirm() {
       if (token !== viewToken) return;
       const confirmWrap = el("div", "player__confirm");
-      confirmWrap.appendChild(el("span", "player__confirm-text", "Naozaj odstrániť?"));
+      confirmWrap.appendChild(el("span", "player__confirm-text", "Remove this player?"));
       const confirmBtn = el("button", "icon-btn icon-btn--danger");
       confirmBtn.type = "button";
-      confirmBtn.setAttribute("aria-label", `Naozaj odstrániť hráča ${player.mcName}`);
-      const confirmLabel = el("span", "", "Odstrániť");
+      confirmBtn.setAttribute("aria-label", `Confirm removing ${player.mcName}`);
+      const confirmLabel = el("span", "", "Remove");
       confirmBtn.append(createIcon(TRASH_PATH, { viewBox: "0 0 24 24" }), confirmLabel);
-      const cancelBtn = el("button", "icon-btn", "Zrušiť");
+      const cancelBtn = el("button", "icon-btn", "Cancel");
       cancelBtn.type = "button";
       confirmWrap.append(confirmBtn, cancelBtn);
       actionsCell.replaceChildren(confirmWrap);
@@ -531,7 +531,7 @@ function renderAdmin(me) {
         if (confirmBtn.disabled || token !== viewToken) return;
         confirmBtn.disabled = true;
         confirmBtn.setAttribute("aria-busy", "true");
-        confirmLabel.textContent = "Odstraňujem…";
+        confirmLabel.textContent = "Removing…";
         try {
           await api(`/api/admin/players/${encodeURIComponent(player.mcName)}`, {
             method: "DELETE",
@@ -540,16 +540,16 @@ function renderAdmin(me) {
           if (token !== viewToken) return;
           await loadPlayers();
           if (token !== viewToken) return;
-          setPlayersStatus(`Hráč ${player.mcName} odstránený.`);
+          setPlayersStatus(`Player ${player.mcName} removed.`);
         } catch (err) {
           if (token !== viewToken) return;
           setPlayersStatus(
-            err instanceof ApiError ? err.message : "Hráča sa nepodarilo odstrániť. Skús to znova.",
+            err instanceof ApiError ? err.message : "Couldn't remove the player. Please try again.",
             "error",
           );
           confirmBtn.disabled = false;
           confirmBtn.setAttribute("aria-busy", "false");
-          confirmLabel.textContent = "Odstrániť";
+          confirmLabel.textContent = "Remove";
         }
       });
     }
@@ -561,8 +561,8 @@ function renderAdmin(me) {
   function renderPlayersError() {
     playersBody.replaceChildren(createTableHead());
     const box = el("div", "players__error");
-    box.appendChild(el("p", "form-error", "Hráčov sa nepodarilo načítať. Skús to znova."));
-    const retry = el("button", "icon-btn", "Skúsiť znova");
+    box.appendChild(el("p", "form-error", "Couldn't load players. Please try again."));
+    const retry = el("button", "icon-btn", "Try again");
     retry.type = "button";
     retry.addEventListener("click", () => {
       if (token === viewToken) loadPlayers();
@@ -635,7 +635,7 @@ function renderAdmin(me) {
 
     submitBtn.disabled = true;
     submitBtn.setAttribute("aria-busy", "true");
-    submitLabel.textContent = "Pridávam…";
+    submitLabel.textContent = "Adding…";
     try {
       const body = { mcName, discordId };
       if (ipv4Raw !== "") body.ipv4 = ipv4Raw;
@@ -645,18 +645,18 @@ function renderAdmin(me) {
         ? result.player.mcName
         : mcName;
       form.reset();
-      addStatus.textContent = `Hráč ${addedNick} pridaný.`;
+      addStatus.textContent = `Player ${addedNick} added.`;
       mcField.input.focus();
       await loadPlayers();
     } catch (err) {
       if (token !== viewToken) return;
       addError.textContent =
-        err instanceof ApiError ? err.message : "Hráča sa nepodarilo pridať. Skús to znova.";
+        err instanceof ApiError ? err.message : "Couldn't add the player. Please try again.";
     } finally {
       if (token === viewToken) {
         submitBtn.disabled = false;
         submitBtn.setAttribute("aria-busy", "false");
-        submitLabel.textContent = "Pridať hráča";
+        submitLabel.textContent = "Add player";
       }
     }
   });

@@ -6,8 +6,8 @@ import { ipMatches, normalizeIp } from "../ip";
 import { constantTimeEqual } from "../session";
 import { normalizeMcName } from "../validation";
 
-const INVALID_REQUEST_MESSAGE = "Požiadavka nemá správny tvar.";
-const UNAUTHORIZED_MESSAGE = "Prihlás sa Discordom.";
+const INVALID_REQUEST_MESSAGE = "The request is malformed.";
+const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
 
 function bearerToken(header: string | undefined): string | null {
   if (header === undefined || !header.startsWith("Bearer ")) return null;

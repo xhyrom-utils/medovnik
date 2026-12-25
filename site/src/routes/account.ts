@@ -5,10 +5,10 @@ import { publicConfig, readConfig, type Env } from "../env";
 import { currentUser, readJsonObject, requireJsonMutation } from "../http";
 import { normalizeIp, normalizeIpv4 } from "../ip";
 
-const INVALID_IP_MESSAGE = "IP adresa nemá správny tvar. Príklad: 85.248.12.34.";
-const INVALID_REQUEST_MESSAGE = "Požiadavka nemá správny tvar.";
-const UNAUTHORIZED_MESSAGE = "Prihlás sa Discordom.";
-const NOT_LINKED_MESSAGE = "Tento Discord zatiaľ nie je prepojený s Minecraft nickom.";
+const INVALID_IP_MESSAGE = "That doesn't look like a valid IP address. Example: 85.248.12.34.";
+const INVALID_REQUEST_MESSAGE = "The request is malformed.";
+const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
+const NOT_LINKED_MESSAGE = "This Discord account isn't linked to a Minecraft nick yet.";
 
 export function registerAccountRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps): void {
   app.get("/api/me", async (c) => {

@@ -7,14 +7,14 @@ export function requireJsonMutation(c: Context<{ Bindings: Env }>): Response | n
   const contentType = (c.req.header("content-type") ?? "").trim().toLowerCase();
   if (!contentType.startsWith("application/json")) {
     return c.json(
-      { error: "unsupported_media_type", message: "Neplatný formát požiadavky." },
+      { error: "unsupported_media_type", message: "Invalid request format." },
       415,
     );
   }
 
   const origin = c.req.header("origin");
   if (origin !== undefined && origin !== new URL(c.req.url).origin) {
-    return c.json({ error: "forbidden", message: "Požiadavka bola zamietnutá." }, 403);
+    return c.json({ error: "forbidden", message: "The request was rejected." }, 403);
   }
 
   return null;

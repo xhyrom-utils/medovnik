@@ -77,7 +77,7 @@ const logo = [
 ];
 out(
   "logo-heart.svg",
-  gridToSvg("logo-heart.svg", logo, { K: "#2d140c", H: "#e89a2e", L: "#ffc85c" }, 4, "Medovník – pixelové srdiečko", {
+  gridToSvg("logo-heart.svg", logo, { K: "#2d140c", H: "#e89a2e", L: "#ffc85c" }, 4, "Medovník – pixel heart", {
     width: 11,
     height: 10,
   }),
@@ -102,7 +102,7 @@ const bee = [
 ];
 out(
   "bee.svg",
-  gridToSvg("bee.svg", bee, { W: "#fff8ea", K: "#2d140c", Y: "#ffc85c" }, 6, "Pixelová včielka", {
+  gridToSvg("bee.svg", bee, { W: "#fff8ea", K: "#2d140c", Y: "#ffc85c" }, 6, "Pixel bee", {
     width: 18,
     height: 14,
   }),
@@ -127,7 +127,7 @@ for (let i = dripCols.length - 1; i >= 0; i--) {
 dripPath += " Z";
 out(
   "drips.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${DRIP_W}" height="${DRIP_H}" viewBox="0 0 ${DRIP_W} ${DRIP_H}" shape-rendering="crispEdges" role="img" aria-label="Medové kvapky">
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${DRIP_W}" height="${DRIP_H}" viewBox="0 0 ${DRIP_W} ${DRIP_H}" shape-rendering="crispEdges" role="img" aria-label="Honey drips">
 <defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ad45"/><stop offset="1" stop-color="#e89a2e"/></linearGradient></defs>
 <path fill="url(#h)" d="${dripPath}"/>
 </svg>`,
@@ -158,7 +158,7 @@ const pad = [
 ];
 out(
   "icon-pad.svg",
-  gridToSvg("icon-pad.svg", pad, { K: "#2d140c", Y: "#f4ad45", W: "#fff8ea" }, 4, "Pixelový gamepad", {
+  gridToSvg("icon-pad.svg", pad, { K: "#2d140c", Y: "#f4ad45", W: "#fff8ea" }, 4, "Pixel gamepad", {
     width: 24,
     height: 20,
   }),
@@ -187,7 +187,7 @@ const globe = [
 ];
 out(
   "icon-globe.svg",
-  gridToSvg("icon-globe.svg", globe, { K: "#2d140c", G: "#9dd4ef" }, 4, "Pixelová zemeguľa", {
+  gridToSvg("icon-globe.svg", globe, { K: "#2d140c", G: "#9dd4ef" }, 4, "Pixel globe", {
     width: 24,
     height: 18,
   }),
@@ -229,7 +229,7 @@ out(
       N: "#2d140c",
     },
     5,
-    "Pixelová diamantová pika",
+    "Pixel diamond pickaxe",
     { width: 16, height: 16 },
   ),
 );
@@ -378,7 +378,7 @@ function heartToSvg(pixels, scale) {
       c = c2;
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${HEART_W * scale}" height="${HEART_H * scale}" viewBox="0 0 ${HEART_W} ${HEART_H}" shape-rendering="crispEdges" role="img" aria-label="Pixel-art medovníkové srdce s bielou polevou a monogramom M">\n${rects.join("\n")}\n</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${HEART_W * scale}" height="${HEART_H * scale}" viewBox="0 0 ${HEART_W} ${HEART_H}" shape-rendering="crispEdges" role="img" aria-label="Pixel-art gingerbread heart with white icing and monogram M">\n${rects.join("\n")}\n</svg>`;
 }
 
 const heartPixels = buildHeartPixels();

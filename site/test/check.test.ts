@@ -5,8 +5,8 @@ import { BASE, makeApp, resetPlayers } from "./helpers";
 
 const PLUGIN_KEY = "test-plugin-api-key-0123456789";
 const SEED_NOW = "2026-01-01T00:00:00.000Z";
-const INVALID_REQUEST_MESSAGE = "Požiadavka nemá správny tvar.";
-const UNAUTHORIZED_MESSAGE = "Prihlás sa Discordom.";
+const INVALID_REQUEST_MESSAGE = "The request is malformed.";
+const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
 
 const SAMO_ID = "284917305612345678";
 const IPV6_ID = "384917305612345678";

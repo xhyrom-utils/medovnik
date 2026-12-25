@@ -6,9 +6,9 @@ import { registerAdminRoutes } from "./routes/admin";
 import { registerAuthRoutes } from "./routes/auth";
 import { registerCheckRoutes } from "./routes/check";
 
-const CONFIG_ERROR_MESSAGE = "Server nie je správne nakonfigurovaný. Ozvi sa adminovi.";
-const SERVER_ERROR_MESSAGE = "Niečo sa pokazilo. Skús to znova.";
-const NOT_FOUND_MESSAGE = "Táto adresa neexistuje.";
+const CONFIG_ERROR_MESSAGE = "The server isn't configured correctly. Please contact the admin.";
+const SERVER_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const NOT_FOUND_MESSAGE = "This address doesn't exist.";
 const HTML_SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy":
     "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; style-src 'self'; script-src 'self'; connect-src 'self' https://api4.ipify.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",

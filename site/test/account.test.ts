@@ -312,7 +312,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
       error: "invalid_ip",
-      message: "IP adresa nemá správny tvar. Príklad: 85.248.12.34.",
+      message: "That doesn't look like a valid IP address. Example: 85.248.12.34.",
     });
     const row = await getPlayerByDiscordId(env.DB, FRIEND_ID);
     expect(row!.ipv4).toBe("85.248.12.34");
@@ -327,7 +327,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
       error: "invalid_request",
-      message: "Požiadavka nemá správny tvar.",
+      message: "The request is malformed.",
     });
   });
 
@@ -344,7 +344,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({
       error: "unauthorized",
-      message: "Prihlás sa Discordom.",
+      message: "Sign in with Discord.",
     });
   });
 
@@ -372,7 +372,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({
       error: "not_linked",
-      message: "Tento Discord zatiaľ nie je prepojený s Minecraft nickom.",
+      message: "This Discord account isn't linked to a Minecraft nick yet.",
     });
   });
 
@@ -395,7 +395,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(415);
     expect(await res.json()).toEqual({
       error: "unsupported_media_type",
-      message: "Neplatný formát požiadavky.",
+      message: "Invalid request format.",
     });
     const row = await getPlayerByDiscordId(env.DB, FRIEND_ID);
     expect(row!.ipv4).toBe("85.248.12.34");
@@ -414,7 +414,7 @@ describe("POST /api/ip", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({
       error: "forbidden",
-      message: "Požiadavka bola zamietnutá.",
+      message: "The request was rejected.",
     });
     const row = await getPlayerByDiscordId(env.DB, FRIEND_ID);
     expect(row!.ipv4).toBe("85.248.12.34");
@@ -483,7 +483,7 @@ describe("POST /auth/logout", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({
       error: "forbidden",
-      message: "Požiadavka bola zamietnutá.",
+      message: "The request was rejected.",
     });
     expect(
       allSetCookies(res).some((cookie) => cookie.startsWith(`${SESSION_COOKIE_NAME}=`)),

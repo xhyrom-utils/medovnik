@@ -38,7 +38,7 @@ describe("unknown API/auth routes", () => {
 describe("unknown site routes", () => {
   it("serves the HTML 404 page with status 404", async () => {
     const app = makeApp();
-    const html = "<!doctype html><html lang=\"sk\"><body>Stránka neexistuje</body></html>";
+    const html = "<!doctype html><html lang=\"en\"><body>Page not found</body></html>";
     const fetchAsset = vi.fn(async (input: RequestInfo | URL) => {
       const url =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;

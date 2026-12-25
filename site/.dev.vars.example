@@ -1,30 +1,30 @@
-# Skopíruj na .dev.vars a vyplň hodnoty. .dev.vars je v .gitignore — nikdy ho necommituj.
+# Copy this file to .dev.vars and fill in the values. .dev.vars is gitignored — never commit it.
 
-# Verejná URL webu bez koncového "/". Musí sedieť s redirect URI v Discord Developer Portale.
+# Public URL of the site without a trailing "/". Must match the redirect URI in the Discord Developer Portal.
 PUBLIC_URL=http://localhost:8787
 
-# Discord OAuth2 aplikácia. Client ID nie je tajný, Client Secret je TAJNÝ.
+# Discord OAuth2 application. Client ID isn't secret; Client Secret IS secret.
 DISCORD_CLIENT_ID=123456789012345678
 DISCORD_CLIENT_SECRET=replace-with-discord-client-secret
 
-# TAJNÉ: aspoň 32 znakov. Ukážková hodnota nižšie je odmietnutá — nahraď ju skutočným
-# tajomstvom, napr. `openssl rand -hex 32`.
+# SECRET: at least 32 characters. The example value below is rejected — replace it with a real
+# secret, e.g. `openssl rand -hex 32`.
 SESSION_SECRET=replace-with-at-least-32-character-random-string
 
-# TAJNÉ: aspoň 16 znakov. Ukážková hodnota nižšie je odmietnutá — nahraď ju skutočnou
-# hodnotou, napr. `openssl rand -hex 24`. Rovnakú hodnotu zadaj v
-# config/medovnik-auth.json ako apiKey.
+# SECRET: at least 16 characters. The example value below is rejected — replace it with a real
+# value, e.g. `openssl rand -hex 20`. Use the same value as apiKey in
+# config/medovnik-auth.json.
 PLUGIN_API_KEY=replace-with-at-least-16-character-key
 
-# Discord ID adminov (číslo účtu, 17–20 číslic), oddelené čiarkou.
+# Discord IDs of admins (numeric account IDs, 17–20 digits), comma-separated.
 ADMIN_DISCORD_IDS=100000000000000001
 
-# Adresa servera zobrazená na /app. Prázdne = adresa sa nezobrazí.
+# Server address shown on /app. Empty = address is not shown.
 MC_SERVER_ADDRESS=play.medovnik.sk
 
-# Port servera. Prázdne alebo 25565 = predvolený port sa nezobrazuje.
+# Server port. Empty or 25565 = default port is not shown.
 MC_SERVER_PORT=
 
-# Služba na zistenie IPv4 adresy v prehliadači (JSON .ip alebo čistý text).
-# Ak ju zmeníš, uprav aj connect-src v site/public/_headers (CSP).
+# Service used to detect the browser's IPv4 address (JSON .ip or plain text).
+# If you change it, update connect-src in site/public/_headers (CSP) too.
 IPV4_LOOKUP_URL=https://api4.ipify.org?format=json

@@ -48,7 +48,7 @@ function trimString(value: unknown): string {
 
 function requireString(value: unknown, name: string): string {
   const result = trimString(value);
-  if (result === "") throw new ConfigError(`Chýba povinná konfigurácia: ${name}.`);
+  if (result === "") throw new ConfigError(`Missing required configuration: ${name}.`);
   return result;
 }
 
@@ -60,7 +60,7 @@ function isPlaceholderSecret(value: string): boolean {
 function rejectPlaceholderSecret(value: string, name: string, example: string): void {
   if (isPlaceholderSecret(value)) {
     throw new ConfigError(
-      `${name} obsahuje ukážkovú hodnotu. Vygeneruj skutočné tajomstvo (napr. ${example}).`,
+      `${name} contains an example placeholder value. Generate a real secret (e.g. ${example}).`,
     );
   }
 }
@@ -76,20 +76,20 @@ function parseServerPort(raw: unknown): number | null | typeof INVALID_PORT {
 
 export function readConfig(env: Env): AppConfig {
   const publicUrl = requireString(env.PUBLIC_URL, "PUBLIC_URL").replace(/\/+$/, "");
-  if (publicUrl === "") throw new ConfigError("Chýba povinná konfigurácia: PUBLIC_URL.");
+  if (publicUrl === "") throw new ConfigError("Missing required configuration: PUBLIC_URL.");
   const discordClientId = requireString(env.DISCORD_CLIENT_ID, "DISCORD_CLIENT_ID");
   const discordClientSecret = requireString(env.DISCORD_CLIENT_SECRET, "DISCORD_CLIENT_SECRET");
 
   const sessionSecret = requireString(env.SESSION_SECRET, "SESSION_SECRET");
   rejectPlaceholderSecret(sessionSecret, "SESSION_SECRET", "openssl rand -hex 32");
   if (sessionSecret.length < SESSION_SECRET_MIN_LENGTH) {
-    throw new ConfigError(`SESSION_SECRET musí mať aspoň ${SESSION_SECRET_MIN_LENGTH} znakov.`);
+    throw new ConfigError(`SESSION_SECRET must be at least ${SESSION_SECRET_MIN_LENGTH} characters.`);
   }
 
   const pluginApiKey = requireString(env.PLUGIN_API_KEY, "PLUGIN_API_KEY");
   rejectPlaceholderSecret(pluginApiKey, "PLUGIN_API_KEY", "openssl rand -hex 24");
   if (pluginApiKey.length < PLUGIN_API_KEY_MIN_LENGTH) {
-    throw new ConfigError(`PLUGIN_API_KEY musí mať aspoň ${PLUGIN_API_KEY_MIN_LENGTH} znakov.`);
+    throw new ConfigError(`PLUGIN_API_KEY must be at least ${PLUGIN_API_KEY_MIN_LENGTH} characters.`);
   }
 
   const adminIds = trimString(env.ADMIN_DISCORD_IDS)
@@ -102,7 +102,7 @@ export function readConfig(env: Env): AppConfig {
 
   const parsedPort = parseServerPort(env.MC_SERVER_PORT);
   if (parsedPort === INVALID_PORT) {
-    throw new ConfigError("MC_SERVER_PORT musí byť číslo 1–65535.");
+    throw new ConfigError("MC_SERVER_PORT must be a number from 1 to 65535.");
   }
 
   const ipv4LookupUrl = trimString(env.IPV4_LOOKUP_URL) || DEFAULT_IPV4_LOOKUP_URL;

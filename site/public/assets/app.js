@@ -15,12 +15,12 @@ const COPY_PATH =
   "M8 2h9l5 5v11h-2V8.4L17.6 6H10v12H8V2Zm-4 6h8v14H4V8Zm2 2v10h4V10H6Z";
 const IPV4_RE = /^\d{1,3}(\.\d{1,3}){3}$/;
 
-const AUTH_ERROR_MESSAGE = "Prihlásenie cez Discord sa nedokončilo. Skús to znova.";
-const SYNC_ERROR_MESSAGE = "IP sa nepodarilo aktualizovať. Skús to znova.";
+const AUTH_ERROR_MESSAGE = "Discord sign-in didn't finish. Please try again.";
+const SYNC_ERROR_MESSAGE = "Couldn't update your IP. Please try again.";
 const IPV4_UNKNOWN_MESSAGE =
-  "IPv4 sa teraz nedala overiť. Zostala uložená predchádzajúca adresa — ak sa nevieš pripojiť, vypni VPN a klikni na Aktualizovať IP.";
+  "We couldn't verify your IPv4 right now. Your previous address was kept — if you can't connect, turn off your VPN and click Update IP.";
 const IPV4_MISSING_MESSAGE =
-  "IPv4 sa nepodarilo zistiť. Skús vypnúť VPN alebo inú sieť a aktualizovať IP znova.";
+  "We couldn't detect your IPv4. Try turning off your VPN or switching networks, then update again.";
 
 const root = document.getElementById("app-root");
 const navActions = document.getElementById("nav-actions");
@@ -36,21 +36,21 @@ function el(tag, className = "", text) {
 }
 
 function userName(user) {
-  return (user && (user.displayName || user.username)) || "Hráč";
+  return (user && (user.displayName || user.username)) || "Player";
 }
 
 function ipLabel(linked) {
-  if (linked.ipv4) return "Uložená IPv4 adresa";
-  if (linked.ipv6) return "Uložená IPv6 adresa";
-  return "Uložená IP adresa";
+  if (linked.ipv4) return "Stored IPv4 address";
+  if (linked.ipv6) return "Stored IPv6 address";
+  return "Stored IP address";
 }
 
 function displayIp(linked) {
-  return linked.ipv4 || linked.ipv6 || "Ešte bez IP";
+  return linked.ipv4 || linked.ipv6 || "No IP yet";
 }
 
 function updatedLabel(iso) {
-  return formatRelative(iso) || "zatiaľ neaktualizované";
+  return formatRelative(iso) || "not updated yet";
 }
 
 function prefersReducedMotion() {
@@ -76,7 +76,7 @@ function createAlertAction(label, onClick) {
 }
 
 function createAuthErrorBanner() {
-  const retry = el("a", "alert__action", "Skúsiť znova");
+  const retry = el("a", "alert__action", "Try again");
   retry.href = "/auth/login";
   return createAlert("error", AUTH_ERROR_MESSAGE, retry);
 }
@@ -89,7 +89,7 @@ function mountRoot(...nodes) {
 
 function setNavLogin(href) {
   navActions.replaceChildren();
-  const link = el("a", "btn btn--small", "Prihlásiť sa");
+  const link = el("a", "btn btn--small", "Sign in");
   link.href = href;
   navActions.appendChild(link);
 }
@@ -97,7 +97,7 @@ function setNavLogin(href) {
 function setNavUser(me) {
   navActions.replaceChildren();
   if (window.location.pathname !== "/") {
-    const home = el("a", "nav__link", "Domov");
+    const home = el("a", "nav__link", "Home");
     home.href = "/";
     navActions.appendChild(home);
   }
@@ -107,7 +107,7 @@ function setNavUser(me) {
   chip.appendChild(el("span", "user-name", userName(me.user)));
   wrap.appendChild(chip);
 
-  const logout = el("button", "btn btn--small btn--ghost-small", "Odhlásiť");
+  const logout = el("button", "btn btn--small btn--ghost-small", "Sign out");
   logout.type = "button";
   logout.setAttribute("data-logout", "");
   wrap.appendChild(logout);
@@ -129,7 +129,7 @@ function renderLoading() {
     block.setAttribute("aria-hidden", "true");
     wrap.appendChild(block);
   }
-  const note = el("p", "loading-note", "Prihlasujem…");
+  const note = el("p", "loading-note", "Loading your profile…");
   note.setAttribute("role", "status");
   wrap.appendChild(note);
   mountRoot(wrap);
@@ -139,15 +139,15 @@ function renderLoggedOut() {
   viewToken++;
   setNavLogin("/auth/login");
   const card = el("section", "state-card logged-out");
-  card.appendChild(el("h1", "state-card__title", "Tento profil je len pre prihlásených."));
+  card.appendChild(el("h1", "state-card__title", "This profile is for signed-in players."));
   card.appendChild(
     el(
       "p",
       "state-card__text",
-      "Prihlás sa Discordom a Medovník si zapamätá tvoju IP. Po prihlásení sa vrátiš späť na svoj profil.",
+      "Sign in with Discord and Medovník will remember your IP. You'll be brought back to your profile afterwards.",
     ),
   );
-  const cta = el("a", "btn", "Prihlásiť cez Discord");
+  const cta = el("a", "btn", "Sign in with Discord");
   cta.href = "/auth/login";
   card.appendChild(cta);
   mountRoot(card);
@@ -158,8 +158,8 @@ function renderLoadError() {
   navActions.replaceChildren();
   const alert = createAlert(
     "error",
-    "Profil sa nepodarilo načítať. Skús to znova.",
-    createAlertAction("Skúsiť znova", () => window.location.reload()),
+    "Couldn't load your profile. Please try again.",
+    createAlertAction("Try again", () => window.location.reload()),
   );
   mountRoot(alert);
 }
@@ -170,12 +170,12 @@ function renderUnlinked(me) {
   setNavUser(me);
 
   const card = el("section", "state-card unlinked");
-  card.appendChild(el("h1", "state-card__title", "Tento Discord zatiaľ nie je prepojený."));
+  card.appendChild(el("h1", "state-card__title", "This Discord isn't linked yet."));
   card.appendChild(
     el(
       "p",
       "state-card__text",
-      "Pošli adminovi svoje Discord ID a Minecraft nick. Keď ťa pridá, klikni na Skontrolovať znova.",
+      "Send the admin your Discord ID and Minecraft nick. Once they add you, click Check again.",
     ),
   );
 
@@ -193,21 +193,21 @@ function renderUnlinked(me) {
   who.appendChild(whoText);
   card.appendChild(who);
 
-  card.appendChild(el("span", "field-label", "Tvoje Discord ID"));
+  card.appendChild(el("span", "field-label", "Your Discord ID"));
   const idRow = el("div", "id-row");
   idRow.appendChild(el("code", "id-chip", user.id || ""));
   const copyBtn = el("button", "btn btn--small");
   copyBtn.type = "button";
   copyBtn.append(
     createIcon(COPY_PATH, { viewBox: "0 0 24 24" }),
-    document.createTextNode("Skopírovať moje Discord ID"),
+    document.createTextNode("Copy my Discord ID"),
   );
   copyBtn.addEventListener("click", async () => {
     try {
       await copyText(user.id || "");
-      toast("Discord ID skopírované");
+      toast("Discord ID copied");
     } catch {
-      toast("Nepodarilo sa skopírovať. Označ ID ručne.", "error");
+      toast("Couldn't copy it. Select the ID and copy it manually.", "error");
     }
   });
   idRow.appendChild(copyBtn);
@@ -215,8 +215,8 @@ function renderUnlinked(me) {
 
   const steps = el("ol", "mini-steps");
   steps.append(
-    el("li", "", "Pošli adminovi svoj Minecraft nick a Discord ID vyššie."),
-    el("li", "", "Keď ťa admin pridá, klikni na Skontrolovať znova."),
+    el("li", "", "Send the admin your Minecraft nick and the Discord ID above."),
+    el("li", "", "Once the admin adds you, click Check again."),
   );
   card.appendChild(steps);
 
@@ -225,14 +225,14 @@ function renderUnlinked(me) {
   recheck.type = "button";
   const spinner = el("span", "btn__spinner");
   spinner.setAttribute("aria-hidden", "true");
-  const label = el("span", "btn__label", "Skontrolovať znova");
+  const label = el("span", "btn__label", "Check again");
   recheck.append(spinner, label);
   const token = viewToken;
   recheck.addEventListener("click", async () => {
     if (token !== viewToken || recheck.disabled) return;
     recheck.disabled = true;
     recheck.setAttribute("aria-busy", "true");
-    label.textContent = "Kontrolujem…";
+    label.textContent = "Checking…";
     let data;
     try {
       data = await api("/api/me");
@@ -240,8 +240,8 @@ function renderUnlinked(me) {
       if (token !== viewToken) return;
       recheck.disabled = false;
       recheck.setAttribute("aria-busy", "false");
-      label.textContent = "Skontrolovať znova";
-      toast("Nepodarilo sa skontrolovať stav. Skús to znova.", "error");
+      label.textContent = "Check again";
+      toast("Couldn't check your status. Please try again.", "error");
       return;
     }
     if (token !== viewToken) return;
@@ -255,11 +255,11 @@ function renderUnlinked(me) {
       return;
     }
     renderUnlinked(data);
-    toast("Zatiaľ nič. Skús to o chvíľu znova.", "info");
+    toast("Nothing yet. Try again in a moment.", "info");
   });
   actions.appendChild(recheck);
   card.appendChild(actions);
-  card.appendChild(el("p", "state-card__note", "IP vidíš len ty a admin."));
+  card.appendChild(el("p", "state-card__note", "Only you and the admin can see your IP."));
 
   mountRoot(card);
 }
@@ -307,16 +307,16 @@ function renderLinked(me) {
 
   const h1 = el("h1", "h1");
   h1.append(
-    document.createTextNode("IP je uložená."),
+    document.createTextNode("IP saved."),
     document.createElement("br"),
-    document.createTextNode("Môžeš hrať."),
+    document.createTextNode("You can play."),
   );
   copy.appendChild(h1);
   copy.appendChild(
     el(
       "p",
       "profile-lead",
-      "Pri každom otvorení profilu skontrolujeme tvoju aktuálnu IP. Keď sa zmení, stačí prísť sem a Medovník si ju zapamätá. Tlačidlo nižšie je poistka.",
+      "Every time you open your profile, we check your current IP. If it changes, just come back here and Medovník will remember it. The button below is your backup.",
     ),
   );
 
@@ -327,7 +327,7 @@ function renderLinked(me) {
   copy.appendChild(flash);
 
   const pass = el("section", "pass");
-  pass.setAttribute("aria-label", "Tvoja vstupenka na server");
+  pass.setAttribute("aria-label", "Your server pass");
 
   const top = el("div", "pass__top");
   const who = el("div", "pass__who");
@@ -336,7 +336,7 @@ function renderLinked(me) {
   whoText.appendChild(el("span", "field-label", "Minecraft nick"));
   whoText.appendChild(el("p", "pass__nick", linked.mcName));
   const discord = el("p", "pass__discord");
-  discord.append(document.createTextNode("Prepojené s Discordom "));
+  discord.append(document.createTextNode("Linked with Discord "));
   if (user.username) {
     discord.appendChild(el("span", "pass__discord-name", `@${user.username}`));
   } else {
@@ -346,7 +346,7 @@ function renderLinked(me) {
   who.appendChild(whoText);
   top.appendChild(who);
   const status = el("span", "status");
-  status.append(createIcon(CHECK_PATH), document.createTextNode("Prepojené"));
+  status.append(createIcon(CHECK_PATH), document.createTextNode("Linked"));
   top.appendChild(status);
   pass.appendChild(top);
 
@@ -361,7 +361,7 @@ function renderLinked(me) {
   const ipEl = el("p", "pass__ip", displayIp(linked));
   ipBlock.appendChild(ipEl);
   const updatedEl = el("p", "pass__updated");
-  updatedEl.append(document.createTextNode("Naposledy aktualizované "));
+  updatedEl.append(document.createTextNode("Last updated "));
   const updatedStrong = el("strong", "", updatedLabel(linked.ipUpdatedAt));
   updatedEl.appendChild(updatedStrong);
   ipBlock.appendChild(updatedEl);
@@ -369,9 +369,9 @@ function renderLinked(me) {
 
   const stamp = el("span", "stamp");
   stamp.hidden = true;
-  stamp.setAttribute("aria-label", "Hotovo!");
+  stamp.setAttribute("aria-label", "Done!");
   stamp.appendChild(createIcon(CHECK_PATH));
-  stamp.appendChild(document.createTextNode("Hotovo!"));
+  stamp.appendChild(document.createTextNode("Done!"));
   ipRow.appendChild(stamp);
   pass.appendChild(ipRow);
 
@@ -380,7 +380,7 @@ function renderLinked(me) {
   syncBtn.type = "button";
   const spinner = el("span", "btn__spinner");
   spinner.setAttribute("aria-hidden", "true");
-  const syncLabel = el("span", "btn__label", "Aktualizovať IP");
+  const syncLabel = el("span", "btn__label", "Update IP");
   syncBtn.append(spinner, createIcon(REFRESH_PATH, { viewBox: "0 0 24 24", className: "i-stroke" }), syncLabel);
   actions.appendChild(syncBtn);
   pass.appendChild(actions);
@@ -390,20 +390,20 @@ function renderLinked(me) {
     const serverAddress =
       config.serverAddress.trim() + (config.serverPort ? `:${config.serverPort}` : "");
     const server = el("div", "pass__server");
-    server.appendChild(el("span", "field-label", "Adresa servera"));
+    server.appendChild(el("span", "field-label", "Server address"));
     server.appendChild(el("span", "server-address", serverAddress));
     const copyBtn = el("button", "btn btn--paper");
     copyBtn.type = "button";
     copyBtn.append(
       createIcon(COPY_PATH, { viewBox: "0 0 24 24" }),
-      document.createTextNode("Skopírovať adresu"),
+      document.createTextNode("Copy address"),
     );
     copyBtn.addEventListener("click", async () => {
       try {
         await copyText(serverAddress);
-        toast("Adresa skopírovaná");
+        toast("Address copied");
       } catch {
-        toast("Nepodarilo sa skopírovať adresu. Označ ju ručne.", "error");
+        toast("Couldn't copy the address. Select it and copy it manually.", "error");
       }
     });
     server.appendChild(copyBtn);
@@ -412,8 +412,8 @@ function renderLinked(me) {
 
   const meta = el("div", "pass__meta");
   const syncNote = el("span", "sync");
-  syncNote.append(createIcon(CHECK_PATH), document.createTextNode("Overené pri otvorení stránky"));
-  meta.append(syncNote, el("span", "", "IP vidíš len ty a admin."));
+  syncNote.append(createIcon(CHECK_PATH), document.createTextNode("Checked when you opened this page"));
+  meta.append(syncNote, el("span", "", "Only you and the admin can see your IP."));
   pass.appendChild(meta);
   copy.appendChild(pass);
 
@@ -440,7 +440,7 @@ function renderLinked(me) {
   tag.appendChild(tagCheck);
   const tagText = el("span");
   tagText.append(
-    el("span", "art-tag__label", "Vstup pripravený"),
+    el("span", "art-tag__label", "Pass ready"),
     el("span", "art-tag__value", linked.mcName),
   );
   tag.appendChild(tagText);
@@ -451,7 +451,7 @@ function renderLinked(me) {
   pick.width = 28;
   pick.height = 28;
   pick.alt = "";
-  note.append(pick, document.createTextNode("Server si adresu vypýta sám, keď sa pripojíš."));
+  note.append(pick, document.createTextNode("The server asks for your address automatically when you connect."));
   stage.appendChild(note);
   art.appendChild(stage);
 
@@ -461,7 +461,7 @@ function renderLinked(me) {
   function setBusy(busy) {
     syncBtn.disabled = busy;
     syncBtn.setAttribute("aria-busy", busy ? "true" : "false");
-    syncLabel.textContent = busy ? "Aktualizujem…" : "Aktualizovať IP";
+    syncLabel.textContent = busy ? "Updating…" : "Update IP";
   }
 
   function updateCard(state) {
@@ -481,7 +481,7 @@ function renderLinked(me) {
     if (token !== viewToken) return;
     setBusy(true);
     pass.classList.remove("is-fresh");
-    flash.replaceChildren(el("p", "loading-note", "Zisťujem aktuálnu IP…"));
+    flash.replaceChildren(el("p", "loading-note", "Checking your current IP…"));
     try {
       const ipv4 = await detectIpv4(config.ipv4LookupUrl);
       if (token !== viewToken) return;
@@ -502,7 +502,7 @@ function renderLinked(me) {
       if (manual) {
         showStamp();
         pass.classList.add("is-fresh");
-        toast("IP aktualizovaná");
+        toast("IP updated");
         launchConfetti(pass);
         if (data.ipv4 == null && data.ipv6) {
           flash.replaceChildren(createAlert("warning", IPV4_MISSING_MESSAGE));
@@ -514,12 +514,12 @@ function renderLinked(me) {
         if (data.ipv4 == null && data.ipv6) {
           flash.replaceChildren(createAlert("warning", IPV4_MISSING_MESSAGE));
         } else {
-          flash.replaceChildren(el("p", "flash__status", "IP je aktuálna."));
+          flash.replaceChildren(el("p", "flash__status", "Your IP is up to date."));
         }
       }
     } catch {
       if (token !== viewToken) return;
-      const retry = createAlertAction("Skúsiť znova", () => {
+      const retry = createAlertAction("Try again", () => {
         if (token === viewToken) syncIp({ manual: true });
       });
       flash.replaceChildren(createAlert("error", SYNC_ERROR_MESSAGE, retry));

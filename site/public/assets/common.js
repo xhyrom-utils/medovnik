@@ -1,7 +1,7 @@
 // Shared browser helpers: API client, clipboard, toast, relative time, avatars, logout.
 // All API-provided strings are inserted through textContent / DOM properties only.
 
-const DEFAULT_ERROR_MESSAGE = "Niečo sa pokazilo. Skús to znova.";
+const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
 const TOAST_DURATION_MS = 3200;
 const AVATAR_TONES = ["mint", "sky", "poppy"];
 const AVATAR_SIZE = 38;
@@ -66,7 +66,7 @@ export async function copyText(text) {
   } finally {
     area.remove();
   }
-  if (!copied) throw new Error("Kopírovanie zlyhalo.");
+  if (!copied) throw new Error("Copy failed.");
 }
 
 let toastElement = null;
@@ -91,20 +91,20 @@ export function toast(message, tone = "success") {
   }, TOAST_DURATION_MS);
 }
 
-const relativeFormatter = new Intl.RelativeTimeFormat("sk", { numeric: "auto" });
+const relativeFormatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export function formatRelative(iso, nowMs = Date.now()) {
   const then = Date.parse(iso);
   if (!Number.isFinite(then)) return "";
   const diffSec = Math.round((then - nowMs) / 1000);
-  if (Math.abs(diffSec) < 45) return "práve teraz";
+  if (Math.abs(diffSec) < 45) return "just now";
   const minutes = Math.round(diffSec / 60);
   if (Math.abs(minutes) < 60) return relativeFormatter.format(minutes, "minute");
   const hours = Math.round(diffSec / 3600);
   if (Math.abs(hours) < 24) return relativeFormatter.format(hours, "hour");
   const days = Math.round(diffSec / 86400);
   if (Math.abs(days) <= 14) return relativeFormatter.format(days, "day");
-  return new Date(then).toLocaleDateString("sk-SK");
+  return new Date(then).toLocaleDateString("en-GB");
 }
 
 function avatarInitial(user) {
@@ -176,7 +176,7 @@ export function bindLogout(root = document) {
       location.href = "/";
     } catch {
       target.removeAttribute("aria-busy");
-      toast("Odhlásenie zlyhalo. Skús to znova.", "error");
+      toast("Sign out failed. Please try again.", "error");
     }
   });
 }

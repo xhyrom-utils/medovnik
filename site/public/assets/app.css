@@ -299,7 +299,7 @@
   .player-row > :nth-child(3){display:block}
   .player__ip{margin-top:-2px}
   .player__ip::before{content:"IP ";font-size:.74rem;font-weight:650;color:var(--icing-300);letter-spacing:.02em;margin-right:4px}
-  .player__updated::before{content:"Naposledy: ";color:var(--icing-300);font-weight:500}
+  .player__updated::before{content:"Last updated: ";color:var(--icing-300);font-weight:500}
   .player__actions{justify-content:flex-start;margin-top:2px}
   .player__confirm{justify-content:flex-start}
   .icon-btn{min-height:44px;padding:9px 12px;font-size:.86rem}

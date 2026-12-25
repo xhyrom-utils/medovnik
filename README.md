@@ -2,11 +2,11 @@
 
 Private Minecraft server access for a group of friends: Discord login on a small Cloudflare-hosted website, a Fabric server-side mod that checks the player's IP at login, and an admin page for pre-linking Discord accounts to Minecraft nicknames. When a friend's IP changes, they open the site, log in with Discord and their IP is updated without the admin touching anything.
 
-> UI copy is Slovak (tykanie); code, comments and this guide are English.
+> UI copy, API messages and mod kick messages are English. The product name "Medovník" keeps its Slovak diacritic; the mod's registered name is **Medovnik Auth**.
 
 ## How it works (pull model)
 
-The Minecraft server cannot be called from Cloudflare Workers (no raw TCP / RCON), so the **Fabric server mod pulls the decision** from the Worker during login:
+Cloudflare Workers cannot accept inbound connections or host the Minecraft protocol at the edge, and the game server does not expose an RCON/panel API we could call from the Worker. Instead, the **Fabric server mod pulls the decision** from the Worker during login:
 
 ```
  ┌────────────────────┐   OAuth2 (browser, scope identify)   ┌─────────────────────────┐
@@ -30,14 +30,14 @@ The Minecraft server cannot be called from Cloudflare Workers (no raw TCP / RCON
  │ Fabric 1.21.1 server "Medovník"                                              │
  │ • vanilla whitelist stays enabled                                            │
  │ • mod Medovnik Auth (medovnik_auth): mixin before login success → allow / deny            │
- │   deny = disconnect with a Slovak message containing the site URL            │
+ │   deny = disconnect with an English message containing the site URL           │
  └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
 1. **Admin pre-links accounts** on `/admin`: Minecraft nick ↔ Discord ID (optional manual IPv4).
 2. **Friend logs in** on `/` with Discord (`scope identify`). `/app` shows their Discord ID to send to the admin until linked; once linked, opening `/app` automatically syncs their current IP (browser IPv4 lookup via `IPV4_LOOKUP_URL` + Worker-observed IPv4/IPv6).
-3. **Friend joins the Minecraft server.** The Fabric mod calls `POST /api/check` with the nick and the connecting IP. The Worker matches IPv4 exactly, or IPv6 within the same `/64` prefix, and returns `allow` or a reason (`not_linked`, `no_ip`, `ip_mismatch`). On deny, the mod disconnects the player before login success and shows a Slovak message with a link to the site.
-4. **IP changes** require no admin action: the friend opens `/app` (or clicks **Aktualizovať IP**) and the next login check uses the new IP.
+3. **Friend joins the Minecraft server.** The Fabric mod calls `POST /api/check` with the nick and the connecting IP. The Worker matches IPv4 exactly, or IPv6 within the same `/64` prefix, and returns `allow` or a reason (`not_linked`, `no_ip`, `ip_mismatch`). On deny, the mod disconnects the player before login success and shows an English message with a link to the site.
+4. **IP changes** require no admin action: the friend opens `/app` (or clicks **Update IP**) and the next login check uses the new IP.
 
 The mod is **server-side only**; players do not install anything in their Minecraft client.
 
@@ -63,7 +63,7 @@ mod/                        Fabric 1.21.1 server mod (Gradle Kotlin DSL + Yarn m
     MedovnikAuth.java        ModInitializer, static check(), logging
     Config.java             config/medovnik-auth.json load/create/normalize
     CheckService.java       java.net.http client for POST /api/check, failOpen policy
-    Messages.java           Slovak deny / unavailable / missing-config messages
+    Messages.java           English deny / unavailable / missing-config messages
     CheckDecision.java      decision record (allow, reason, message)
     mixin/ServerLoginNetworkHandlerMixin.java  injects at ServerLoginNetworkHandler.sendSuccessPacket
   src/main/resources/       fabric.mod.json, medovnik-auth.mixins.json
@@ -186,24 +186,24 @@ If you change `IPV4_LOOKUP_URL` to a different origin, also update the CSP `conn
 
 ## Admin workflow (`/admin`)
 
-1. Log in on `/admin` with a Discord account listed in `ADMIN_DISCORD_IDS` (other logged-in users see “Táto stránka je len pre admina.”).
-2. In **Pridať hráča**, enter:
+1. Log in on `/admin` with a Discord account listed in `ADMIN_DISCORD_IDS` (other logged-in users see “This page is for the admin only.”).
+2. In **Add player**, enter:
    - **Minecraft nick** (3–16 chars: letters, digits, underscore; matched case-insensitively),
    - **Discord ID** (17–20 digits),
    - optionally **IPv4** (useful as an immediate fallback before the friend's first login).
 3. Where to get a friend's Discord ID:
-   - the friend can log in on `/app` while unlinked; their **Tvoje Discord ID** is shown with the button **Skopírovať moje Discord ID**,
+   - the friend can log in on `/app` while unlinked; their **Your Discord ID** is shown with the button **Copy my Discord ID**,
    - or in Discord: **Settings → Advanced → Developer Mode** on, right-click the user → **Copy User ID**.
-4. In **Zoznam hráčov** you can:
-   - **Upraviť IP** inline — enter an IPv4 or leave empty to clear it; **Uložiť** / **Zrušiť** (invalid input keeps the row in edit mode and shows a Slovak error),
-   - **Odstrániť** — two-step confirmation (**Naozaj odstrániť?** → **Odstrániť** / **Zrušiť**).
+4. In **Player list** you can:
+   - **Edit IP** inline — enter an IPv4 or leave empty to clear it; **Save** / **Cancel** (invalid input keeps the row in edit mode and shows an English error),
+   - **Remove** — two-step confirmation (**Remove this player?** → **Remove** / **Cancel**).
 5. Changes take effect immediately; the mod checks the Worker on every login, so no server restart is needed.
 
 ## Player flow (`/app`)
 
-- Log in with Discord via **Prihlásiť cez Discord**.
-- If the admin has not linked the account yet, `/app` shows the Discord ID to copy and send to the admin, plus **Skontrolovať znova** (no logout needed after the admin adds the pair).
-- Once linked, `/app` shows the Minecraft nick, stored IP, last update time and server address. Opening the page automatically syncs the current IP; **Aktualizovať IP** does the same manually and shows **IP aktualizovaná** + the **Hotovo!** stamp. **Skopírovať adresu** copies the server address.
+- Log in with Discord via **Sign in with Discord**.
+- If the admin has not linked the account yet, `/app` shows the Discord ID to copy and send to the admin, plus **Check again** (no logout needed after the admin adds the pair).
+- Once linked, `/app` shows the Minecraft nick, stored IP, last update time and server address. Opening the page automatically syncs the current IP; **Update IP** does the same manually and shows **IP updated** + the **Done!** stamp. **Copy address** copies the server address.
 - Only the player and the admin can see that player's IP.
 
 ## Fabric mod (`Medovnik Auth` / `medovnik-auth`)
@@ -251,17 +251,17 @@ How the check works (actual implementation):
 - `fabric.mod.json` declares `environment: "server"` and entrypoint `main` → `dev.xhyrom.medovnik.auth.MedovnikAuth` (a `ModInitializer`), loading `medovnik-auth.mixins.json`.
 - `ServerLoginNetworkHandlerMixin` injects at `HEAD` of `ServerLoginNetworkHandler.sendSuccessPacket(GameProfile)` (Yarn 1.21.1), calls `POST /api/check` with `{mcName, ip}` from the connection address, and on deny calls `disconnect(Text.literal(message))` and cancels the login-success packet.
 - Logs every decision without the API key: `ALLOW <nick> from <ip>` or `DENY <nick> from <ip>: <reason>`.
-- On deny the player sees a Slovak message with the site URL:
-  - `not_linked`: “Tento Minecraft nick nie je prepojený cez Medovník. Prihlás sa na `<siteUrl>`.”
-  - `no_ip`: “Pre nick `<nick>` ešte nemáme uloženú IP. Prihlás sa na `<siteUrl>` a aktualizuj si ju.”
-  - `ip_mismatch`: “Tvoja IP sa nezhoduje s uloženou IP pre `<nick>`. Prihlás sa na `<siteUrl>` a aktualizuj si ju.”
-- If the API returns 401/403/5xx, times out or returns invalid JSON, `failOpen: false` denies with “Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.”; `failOpen: true` allows. A missing/placeholder `apiKey`/`apiUrl` denies with “Vstup cez Medovník nie je nakonfigurovaný. Ozvi sa adminovi.” unless `failOpen` is true.
+- On deny the player sees an English message with the site URL:
+  - `not_linked`: “This Minecraft nick isn't linked through Medovník. Sign in at `<siteUrl>`.”
+  - `no_ip`: “We don't have an IP saved for `<nick>` yet. Sign in at `<siteUrl>` to update it.”
+  - `ip_mismatch`: “Your IP doesn't match the IP saved for `<nick>`. Sign in at `<siteUrl>` to update it.”
+- If the API returns 401/403/5xx, times out or returns invalid JSON, `failOpen: false` denies with “Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.”; `failOpen: true` allows. A missing/placeholder `apiKey`/`apiUrl` denies with “Medovník access isn't configured yet. Please contact the admin.” unless `failOpen` is true.
 
 **Keep the vanilla whitelist enabled.** The mod only adds the IP layer; it does not replace the whitelist. **Remove or disable any old IP-whitelist mod** so two systems do not fight over login/IP access.
 
 **Offline-mode warning.** If the server runs with `online-mode=false` (common for friends without Minecraft accounts), Mojang does not authenticate nicknames: anyone who knows a whitelisted nick and has a matching IP could connect. The vanilla whitelist plus this mod are the only protection; keep the vanilla whitelist on and do not share account details.
 
-**Real-client staging test still required.** Automated tests cover config, messages and the HTTP client (allow/deny reasons, 401, 500, timeout, malformed JSON, `failOpen`, headers). Before go-live, test with a real Minecraft 1.21.1 client on staging: a linked player with synced IP connects; a different IP or unlinked nick is disconnected with the Slovak message and site URL; watch the server log for `ALLOW`/`DENY`. Do not skip this manual step, especially after changing Minecraft/Fabric versions.
+**Real-client staging test still required.** Automated tests cover config, messages and the HTTP client (allow/deny reasons, 401, 500, timeout, malformed JSON, `failOpen`, headers). Before go-live, test with a real Minecraft 1.21.1 client on staging: a linked player with synced IP connects; a different IP or unlinked nick is disconnected with the English message and site URL; watch the server log for `ALLOW`/`DENY`. Do not skip this manual step, especially after changing Minecraft/Fabric versions.
 
 ## Tests and checks
 
@@ -291,12 +291,12 @@ cd mod
 
 ## Troubleshooting
 
-- **“IP sa nezhoduje” / player can't join after changing network** — the friend must open `/app` and let it sync (or click **Aktualizovať IP**), or the admin can set IPv4 manually. If they use a VPN, the site/browser may see the VPN exit IP while Minecraft connects differently; turn off the VPN, update IP on `/app`, and retry.
+- **“Your IP doesn't match” / player can't join after changing network** — the friend must open `/app` and let it sync (or click **Update IP**), or the admin can set IPv4 manually. If they use a VPN, the site/browser may see the VPN exit IP while Minecraft connects differently; turn off the VPN, update IP on `/app`, and retry.
 - **VPN / split-tunnel** — a VPN can make the browser's public IPv4 (from `api4.ipify.org`) differ from the IP the Minecraft server sees. Use the same network for the site and the game, or have the admin set the IPv4 manually to the address the game server sees. Do not enable VPN on only one of them.
 - **IPv4 vs IPv6** — dual-stack browsers may reach Cloudflare over IPv6; then the Worker stores IPv6 plus the IPv4 returned by the browser lookup. IPv6 login matching uses the `/64` prefix (tolerates rotating privacy addresses within one home network); IPv4 is exact. Locally `wrangler dev` always supplies `CF-Connecting-IP: ::1`, so `/api/ip` normally shows `warning: "ipv4_unknown"` unless the browser lookup supplies an IPv4.
-- **`ipv4_unknown` / warning on `/app`** — the browser could not get an IPv4 (ad blocker, network/CSP, timeout, VPN). The previous IPv4 is kept (never overwritten with empty). Disable blockers/VPN, ensure `IPV4_LOOKUP_URL` is reachable, then click **Aktualizovať IP** or ask the admin to set IPv4 manually.
-- **Player denied with “Overenie vstupu cez Medovník zlyhalo…”** — fail-closed is active (`failOpen: false`) and the mod could not get a valid 200 JSON response. Check that the server can reach `apiUrl`, the Worker is deployed and healthy, `apiKey` matches `PLUGIN_API_KEY`, and `apiUrl` points at `/api/check`. Server logs show `API rejected credentials (HTTP 401)` or `API request failed: ...` without leaking the key. Do not set `failOpen: true` unless you accept letting players in during outages.
-- **Player denied with “Vstup cez Medovník nie je nakonfigurovaný…”** — the mod config still has the placeholder `REPLACE_WITH_PLUGIN_API_KEY` or missing `apiUrl`/`apiKey` while `enabled` is true. Edit `config/medovnik-auth.json` and restart.
+- **`ipv4_unknown` / warning on `/app`** — the browser could not get an IPv4 (ad blocker, network/CSP, timeout, VPN). The previous IPv4 is kept (never overwritten with empty). Disable blockers/VPN, ensure `IPV4_LOOKUP_URL` is reachable, then click **Update IP** or ask the admin to set IPv4 manually.
+- **Player denied with “Couldn't verify your access through Medovník…”** — fail-closed is active (`failOpen: false`) and the mod could not get a valid 200 JSON response. Check that the server can reach `apiUrl`, the Worker is deployed and healthy, `apiKey` matches `PLUGIN_API_KEY`, and `apiUrl` points at `/api/check`. Server logs show `API rejected credentials (HTTP 401)` or `API request failed: ...` without leaking the key. Do not set `failOpen: true` unless you accept letting players in during outages.
+- **Player denied with “Medovník access isn't configured yet…”** — the mod config still has the placeholder `REPLACE_WITH_PLUGIN_API_KEY` or missing `apiUrl`/`apiKey` while `enabled` is true. Edit `config/medovnik-auth.json` and restart.
 - **Cookies / login on localhost** — use `http://localhost:8787` consistently (same host and port); `Secure` is off because `PUBLIC_URL` is `http://`, so plain HTTP works. If you set an HTTPS `PUBLIC_URL` locally, the cookie becomes `Secure` and will not be stored over HTTP. OAuth redirect URI must match `PUBLIC_URL + /auth/callback` exactly. Old cookies become invalid after changing `SESSION_SECRET`.
 - **404 page** — unknown static paths return `public/404.html` with HTTP 404 and the styled dark bee page; unknown `/api/*` or `/auth/*` paths return JSON 404.
 - **CSP error in console after changing `IPV4_LOOKUP_URL`** — update `connect-src` in `site/public/_headers` to include the new origin (and keep `'self'`), then rebuild/redeploy; otherwise the browser blocks the IPv4 lookup and you get `ipv4_unknown`.

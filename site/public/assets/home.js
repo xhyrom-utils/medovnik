@@ -13,14 +13,14 @@ async function syncCtas() {
   if (primary) {
     primary.setAttribute("href", "/app");
     const label = primary.querySelector("[data-cta-label]");
-    if (label) label.textContent = "Otvoriť môj profil";
-    else primary.textContent = "Otvoriť môj profil";
+    if (label) label.textContent = "Open my profile";
+    else primary.textContent = "Open my profile";
   }
 
   const nav = document.querySelector('[data-cta="nav"]');
   if (nav) {
     nav.setAttribute("href", "/app");
-    nav.textContent = "Môj profil";
+    nav.textContent = "My profile";
   }
 }
 

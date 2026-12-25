@@ -14,11 +14,11 @@ class MessagesTest {
     void notLinkedContainsUrlWithoutDoubleSlashAndExactText() {
         String message = Messages.deny("not_linked", NICK, SITE_URL);
 
-        assertTrue(message.contains("Tento Minecraft nick nie je prepojený cez Medovník."));
+        assertTrue(message.contains("This Minecraft nick isn't linked through Medovník."));
         assertTrue(message.contains("https://mc.example.test"));
         assertFalse(message.contains("https://mc.example.test//"));
         assertEquals(
-                "Tento Minecraft nick nie je prepojený cez Medovník. Prihlás sa na https://mc.example.test.",
+                "This Minecraft nick isn't linked through Medovník. Sign in at https://mc.example.test.",
                 message);
     }
 
@@ -30,7 +30,7 @@ class MessagesTest {
         assertTrue(message.contains("https://mc.example.test"));
         assertFalse(message.contains("https://mc.example.test//"));
         assertEquals(
-                "Pre nick Samo_Nozky ešte nemáme uloženú IP. Prihlás sa na https://mc.example.test a aktualizuj si ju.",
+                "We don't have an IP saved for Samo_Nozky yet. Sign in at https://mc.example.test to update it.",
                 message);
     }
 
@@ -41,9 +41,9 @@ class MessagesTest {
         assertTrue(message.contains(NICK));
         assertTrue(message.contains("https://mc.example.test"));
         assertFalse(message.contains("https://mc.example.test//"));
-        assertTrue(message.contains("Tvoja IP sa nezhoduje s uloženou IP pre Samo_Nozky."));
+        assertTrue(message.contains("Your IP doesn't match the IP saved for Samo_Nozky."));
         assertEquals(
-                "Tvoja IP sa nezhoduje s uloženou IP pre Samo_Nozky. Prihlás sa na https://mc.example.test a aktualizuj si ju.",
+                "Your IP doesn't match the IP saved for Samo_Nozky. Sign in at https://mc.example.test to update it.",
                 message);
     }
 
@@ -64,11 +64,11 @@ class MessagesTest {
         assertFalse(unavailable.isBlank());
         assertFalse(unavailable.contains("null"));
         assertEquals(
-                "Overenie vstupu cez Medovník zlyhalo. Skús to o čo chvíľu znova, alebo sa ozvi adminovi.",
+                "Couldn't verify your access through Medovník. Please try again in a moment, or contact the admin.",
                 unavailable);
 
         assertFalse(missingConfig.isBlank());
         assertFalse(missingConfig.contains("null"));
-        assertEquals("Vstup cez Medovník nie je nakonfigurovaný. Ozvi sa adminovi.", missingConfig);
+        assertEquals("Medovník access isn't configured yet. Please contact the admin.", missingConfig);
     }
 }
