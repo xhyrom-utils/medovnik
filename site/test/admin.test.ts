@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Env } from "../src/env";
 import {
   ADMIN_ID,
   BASE,
@@ -23,6 +24,7 @@ const UNAUTHORIZED_MESSAGE = "Prihlás sa Discordom.";
 const FORBIDDEN_MESSAGE = "Táto stránka je len pre admina.";
 const CSRF_FORBIDDEN_MESSAGE = "Požiadavka bola zamietnutá.";
 const UNSUPPORTED_MEDIA_TYPE_MESSAGE = "Neplatný formát požiadavky.";
+const SERVER_ERROR_MESSAGE = "Niečo sa pokazilo. Skús to znova.";
 
 interface PlayerDto {
   mcName: string;
@@ -57,6 +59,32 @@ async function adminCookie(): Promise<string> {
 
 function expectNoStore(res: Response): void {
   expect(res.headers.get("Cache-Control")).toBe("no-store");
+}
+
+function envWithInsertError(message: string): Env {
+  const db = new Proxy(env.DB, {
+    get(target, prop, receiver) {
+      if (prop === "prepare") {
+        return (sql: string) => {
+          if (sql.trimStart().toUpperCase().startsWith("INSERT")) {
+            return {
+              bind() {
+                return {
+                  async run() {
+                    throw new Error(message);
+                  },
+                };
+              },
+            };
+          }
+          return target.prepare(sql);
+        };
+      }
+      const value = Reflect.get(target, prop, receiver);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  }) as D1Database;
+  return { ...env, DB: db } as Env;
 }
 
 function adminRequest(
@@ -278,6 +306,68 @@ describe("POST /api/admin/players", () => {
       error: "invalid_request",
       message: INVALID_REQUEST_MESSAGE,
     });
+  });
+
+  it("maps D1 unique-constraint failures from the insert race to 409", async () => {
+    const app = makeTestApp();
+    const uniqueEnv = envWithInsertError(
+      "D1_ERROR: UNIQUE constraint failed: players.mc_name: SQLITE_CONSTRAINT",
+    );
+    const res = await app.request(
+      `${BASE}/api/admin/players`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: await adminCookie(),
+        },
+        body: JSON.stringify({ mcName: "Samo_Nozky", discordId: "284917305612345678" }),
+      },
+      uniqueEnv,
+    );
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: "nick_taken",
+      message: NICK_TAKEN_MESSAGE,
+    });
+  });
+
+  it("surfaces non-unique DB failures as 500 server_error without leaking details", async () => {
+    const app = makeTestApp();
+    const internalMessage = "D1_ERROR: simulated database failure";
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const res = await app.request(
+        `${BASE}/api/admin/players`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: await adminCookie(),
+          },
+          body: JSON.stringify({ mcName: "Samo_Nozky", discordId: "284917305612345678" }),
+        },
+        envWithInsertError(internalMessage),
+      );
+
+      expect(res.status).toBe(500);
+      expectNoStore(res);
+      const raw = await res.text();
+      expect(raw).not.toContain("simulated database failure");
+      expect(JSON.parse(raw)).toEqual({
+        error: "server_error",
+        message: SERVER_ERROR_MESSAGE,
+      });
+      expect(errorSpy).toHaveBeenCalledWith("request error:", internalMessage);
+    } finally {
+      errorSpy.mockRestore();
+    }
+
+    const list = await adminRequest(app, "GET", "/api/admin/players", {
+      cookie: await adminCookie(),
+    });
+    expect(await list.json()).toEqual({ players: [] });
   });
 });
 

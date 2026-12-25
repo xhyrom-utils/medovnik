@@ -108,6 +108,9 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps)
       return c.json({ player: toPlayerDto(row) }, 201);
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
+      if (!/unique constraint/i.test(message) && !/sqlite_constraint_unique/i.test(message)) {
+        throw err;
+      }
       if (message.includes("mc_name")) {
         return c.json({ error: "nick_taken", message: NICK_TAKEN_MESSAGE }, 409);
       }
