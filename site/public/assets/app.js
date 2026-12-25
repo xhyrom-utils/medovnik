@@ -355,7 +355,7 @@ function renderLinked(me) {
   pass.appendChild(perf);
 
   const ipRow = el("div", "pass__ip-row");
-  const ipBlock = el("div");
+  const ipBlock = el("div", "pass__ip-block");
   const ipLabelEl = el("span", "field-label", ipLabel(linked));
   ipBlock.appendChild(ipLabelEl);
   const ipEl = el("p", "pass__ip", displayIp(linked));
@@ -369,10 +369,9 @@ function renderLinked(me) {
 
   const stamp = el("span", "stamp");
   stamp.hidden = true;
-  stamp.setAttribute("aria-label", "Hotovo");
+  stamp.setAttribute("aria-label", "Hotovo!");
   stamp.appendChild(createIcon(CHECK_PATH));
-  const stampText = document.createTextNode("Hotovo!");
-  stamp.appendChild(stampText);
+  stamp.appendChild(document.createTextNode("Hotovo!"));
   ipRow.appendChild(stamp);
   pass.appendChild(ipRow);
 
@@ -474,9 +473,7 @@ function renderLinked(me) {
     updatedStrong.textContent = updatedLabel(linked.ipUpdatedAt);
   }
 
-  function showStamp(text) {
-    stampText.nodeValue = text;
-    stamp.setAttribute("aria-label", text);
+  function showStamp() {
     stamp.hidden = false;
   }
 
@@ -503,7 +500,7 @@ function renderLinked(me) {
       }
 
       if (manual) {
-        showStamp("IP aktualizovaná");
+        showStamp();
         pass.classList.add("is-fresh");
         toast("IP aktualizovaná");
         launchConfetti(pass);
@@ -513,7 +510,7 @@ function renderLinked(me) {
           flash.replaceChildren();
         }
       } else {
-        showStamp("Hotovo!");
+        showStamp();
         if (data.ipv4 == null && data.ipv6) {
           flash.replaceChildren(createAlert("warning", IPV4_MISSING_MESSAGE));
         } else {
