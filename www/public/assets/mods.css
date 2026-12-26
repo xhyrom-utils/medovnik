@@ -88,7 +88,7 @@ a.mod-card__link:hover{border-color:var(--honey-500);background:#32190f;transfor
 .mods-empty{margin:22px 0 0;padding:26px;border:2px dashed rgba(255,246,230,.18);color:var(--icing-300);text-align:center;font-size:1rem}
 
 /* ---------- status link ---------- */
-.mods-more{background:var(--icing-50);color:var(--dough-950);padding:0 0 72px}
+.mods-more{background:var(--icing-50);color:var(--dough-950);padding:56px 0 72px}
 .mods-more__inner{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:26px 28px;background:#fffbf3;border:3px solid var(--dough-900);box-shadow:7px 7px 0 var(--honey-500)}
 .mods-more .eyebrow{color:#8f4a1d;margin-bottom:10px}
 .mods-more .eyebrow::before{background:var(--honey-500)}
@@ -127,7 +127,7 @@ a.mod-card__link:hover{border-color:var(--honey-500);background:#32190f;transfor
   .mod-card__icon{width:42px;height:42px}
   .mod-card__name{font-size:1.02rem}
   .mod-card__desc{font-size:.82rem;-webkit-line-clamp:2}
-  .mods-more{padding-bottom:54px}
+  .mods-more{padding:40px 0 54px}
 }
 @media (max-width: 520px){
   .mods-grid{grid-template-columns:1fr}
