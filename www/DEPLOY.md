@@ -204,7 +204,7 @@ Set `apiKey` to the same value as `PLUGIN_API_KEY`, then restart:
 
 ---
 
-## 10. Mods page and server status badge
+## 10. Mods page and server status
 
 - `/mods` serves `www/public/mods.html` and lists the pack from `www/public/assets/mods.json`, generated from `www/public/downloads/medovnik-1.0.0.mrpack`.
 - When you update the modpack archive, replace the file in `www/public/downloads/` and regenerate metadata:
@@ -215,7 +215,8 @@ Set `apiKey` to the same value as `PLUGIN_API_KEY`, then restart:
   ```
   The script reads Modrinth metadata via `api.modrinth.com`, reads `fabric.mod.json` from override jars, extracts override icons into `www/public/assets/mods/`, and updates `downloadUrl` / `downloadName` in `mods.json`. Keep the download filename URL-safe (e.g. `medovnik-1.1.0.mrpack`).
 - Modrinth mod icons load from `cdn.modrinth.com`; that host is allowed in the `img-src` CSP in both `www/public/_headers` and `www/src/app.ts`. Custom mods use local icons under `/assets/mods/`.
-- `GET /api/status.svg` is public (no auth), returns a pixel-art SVG badge with online/offline state and player count only — no names, IPs, or Discord data. It is cached for 60 seconds (`Cache-Control: public, max-age=60`) and returns HTTP 200 with `OFFLINE` if the server is down, mcstatus fails, or `MC_SERVER_ADDRESS` is empty.
+- `/status` serves `www/public/status.html`: a live server status page (auto-refreshes every 30s, copies the server address, and hosts the badge embed snippets). It reads `GET /api/status` (`{ online, playersOnline, playersMax, version }`, public, cached 30s, no player names) and `GET /api/config`.
+- `GET /api/status.svg` is public (no auth), returns a pixel-art SVG badge with online/offline state and player count only — no names, IPs, or Discord data. It is cached for 60 seconds (`Cache-Control: public, max-age=60`) and returns HTTP 200 with `OFFLINE` if the server is down, mcstatus fails, or `MC_SERVER_ADDRESS` is empty. Both status endpoints use only `MC_SERVER_ADDRESS`/`MC_SERVER_PORT`, so they keep working even if unrelated auth secrets are missing.
 - Embed in Markdown:
   ```markdown
   [![Medovník server status](https://medovnik.xhyrom.dev/api/status.svg)](https://medovnik.xhyrom.dev)

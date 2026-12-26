@@ -1,4 +1,4 @@
-import { api, copyText, toast } from "./common.js";
+import { api } from "./common.js";
 
 const FALLBACK_ICON = "/assets/mods/default.svg";
 
@@ -145,21 +145,4 @@ async function loadMods() {
   setupSearch(cards, mods.length);
 }
 
-function setupCopyButtons() {
-  for (const button of document.querySelectorAll("[data-copy-target]")) {
-    button.addEventListener("click", async () => {
-      const target = document.getElementById(button.dataset.copyTarget || "");
-      if (!target) return;
-      await copyText(target.textContent || "");
-      const original = button.textContent;
-      button.textContent = "Copied";
-      toast("Copied to clipboard", "success");
-      window.setTimeout(() => {
-        button.textContent = original;
-      }, 1400);
-    });
-  }
-}
-
 loadMods();
-setupCopyButtons();

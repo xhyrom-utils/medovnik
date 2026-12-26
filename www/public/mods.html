@@ -21,7 +21,8 @@
     </a>
     <div class="nav__right">
       <a class="nav__link" href="/">Home</a>
-      <a class="nav__link" href="#mods">Mods</a>
+      <a class="nav__link" href="/mods" aria-current="page">Mods</a>
+      <a class="nav__link" href="/status">Status</a>
       <a class="btn btn--small" href="/auth/login">Sign in</a>
     </div>
   </nav>
@@ -125,33 +126,14 @@
     </div>
   </section>
 
-  <section class="mods-badge" id="badge" aria-labelledby="badge-title">
-    <div class="container mods-badge__grid">
-      <div class="mods-badge__copy">
-        <p class="eyebrow">For your README or Discord</p>
-        <h2 class="h2" id="badge-title">Server status badge</h2>
-        <p>Live pixel badge showing whether Medovník is online and how many players are connected. It refreshes every minute and never shows player names.</p>
+  <section class="mods-more" aria-labelledby="more-title">
+    <div class="container mods-more__inner">
+      <div>
+        <p class="eyebrow">While you wait</p>
+        <h2 class="h2" id="more-title">Check the server status</h2>
+        <p>See whether Medovník is online right now and grab the live status badge for your README or Discord.</p>
       </div>
-      <div class="mods-badge__panel">
-        <div class="badge-preview-card">
-          <img src="/api/status.svg" width="340" height="76" alt="Live Medovník server status badge">
-          <span class="badge-preview-url">https://medovnik.xhyrom.dev/api/status.svg</span>
-        </div>
-        <div class="badge-snippet">
-          <div class="badge-snippet__head">
-            <span>Markdown</span>
-            <button class="badge-copy" type="button" data-copy-target="badge-markdown">Copy</button>
-          </div>
-          <code id="badge-markdown">[![Medovník server status](https://medovnik.xhyrom.dev/api/status.svg)](https://medovnik.xhyrom.dev)</code>
-        </div>
-        <div class="badge-snippet">
-          <div class="badge-snippet__head">
-            <span>HTML</span>
-            <button class="badge-copy" type="button" data-copy-target="badge-html">Copy</button>
-          </div>
-          <code id="badge-html">&lt;a href="https://medovnik.xhyrom.dev"&gt;&lt;img src="https://medovnik.xhyrom.dev/api/status.svg" width="340" height="76" alt="Medovník server status"&gt;&lt;/a&gt;</code>
-        </div>
-      </div>
+      <a class="btn btn--small" href="/status">Open server status</a>
     </div>
   </section>
 </main>
@@ -165,6 +147,7 @@
     <p class="footer__copy">A private Minecraft server for our friends, running Fabric 1.21.1.</p>
     <div class="footer__links">
       <a href="/">Home</a>
+      <a href="/status">Status</a>
       <a href="/admin">Admin</a>
       <a href="/app">Sign in</a>
     </div>

@@ -314,6 +314,100 @@ describe("GET /api/status.svg", () => {
     expect(await res.text()).toContain("OFFLINE");
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("still renders when unrelated auth secrets are not configured", async () => {
+    const app = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined)),
+    });
+    const noAuth = {
+      ...env,
+      DISCORD_CLIENT_SECRET: "",
+      SESSION_SECRET: "",
+      PLUGIN_API_KEY: "",
+    } as Env;
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, noAuth);
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("ONLINE · 2 / 20");
+  });
+});
+
+describe("GET /api/status", () => {
+  interface StatusBody {
+    online: boolean;
+    playersOnline: number;
+    playersMax: number;
+    version: string | null;
+  }
+
+  it("returns public server status without player names or IPs", async () => {
+    const fetchMock = upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined));
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/status`, {}, env);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=30");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    const body = (await res.json()) as StatusBody;
+    expect(body).toEqual({
+      online: true,
+      playersOnline: 2,
+      playersMax: 20,
+      version: "Fabric 1.21.1",
+    });
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain("Steve");
+    expect(raw).not.toContain("Creeper");
+    expect(raw).not.toContain("192.168.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns offline zeros when the status API fails, returns bad JSON, or no server is configured", async () => {
+    const throwing = makeApp({
+      fetch: vi.fn<typeof fetch>(async () => {
+        throw new Error("network down");
+      }),
+    });
+    const failed = await throwing.request(`${BASE}/api/status`, {}, env);
+    expect(failed.status).toBe(200);
+    expect(await failed.json()).toEqual({
+      online: false,
+      playersOnline: 0,
+      playersMax: 0,
+      version: null,
+    });
+
+    const badPayload = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? new Response("not json", { status: 200 }) : undefined)),
+    });
+    expect((await badPayload.request(`${BASE}/api/status`, {}, env)).status).toBe(200);
+
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+    const noServer = { ...env, MC_SERVER_ADDRESS: "" } as Env;
+    const off = await app.request(`${BASE}/api/status`, {}, noServer);
+    expect(await off.json()).toEqual({
+      online: false,
+      playersOnline: 0,
+      playersMax: 0,
+      version: null,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still responds when unrelated auth secrets are not configured", async () => {
+    const app = makeApp({
+      fetch: upstreamFetch((url) => (url === STATUS_URL ? jsonResponse(onlineStatus()) : undefined)),
+    });
+    const noAuth = { ...env, DISCORD_CLIENT_SECRET: "", SESSION_SECRET: "", PLUGIN_API_KEY: "" } as Env;
+
+    const res = await app.request(`${BASE}/api/status`, {}, noAuth);
+
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as StatusBody).online).toBe(true);
+  });
 });
 
 describe("GET /api/avatar/:mcName", () => {

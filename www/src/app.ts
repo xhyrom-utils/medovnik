@@ -35,8 +35,13 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
 
   app.use("/api/*", async (c, next) => {
     await next();
-    // Player head images and the server status badge set their own cache headers.
-    if (c.req.path.startsWith("/api/avatar/") || c.req.path === "/api/status.svg") return;
+    // Player head images and the public server status endpoints set their own cache headers.
+    if (
+      c.req.path.startsWith("/api/avatar/") ||
+      c.req.path === "/api/status" ||
+      c.req.path === "/api/status.svg"
+    )
+      return;
     c.header("Cache-Control", "no-store");
   });
 

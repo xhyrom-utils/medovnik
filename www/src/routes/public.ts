@@ -1,19 +1,30 @@
 import type { Hono } from "hono";
 import { getPlayerByDiscordId, listPlayers } from "../db";
 import type { AppDeps } from "../deps";
-import { readConfig, type Env } from "../env";
+import { publicConfigFromEnv, readConfig, type Env } from "../env";
 import { currentUser } from "../http";
-import { fetchServerStatus, OFFLINE_STATUS } from "../serverStatus";
+import { fetchServerStatus, OFFLINE_STATUS, type ServerStatus } from "../serverStatus";
 import { renderStatusBadge } from "../statusBadge";
 import { normalizeMcName } from "../validation";
 
 const MCHEADS_AVATAR_API = "https://mc-heads.net/avatar/";
 const USER_AGENT = "medovnik-www/1.0 (+https://medovnik.xhyrom.dev)";
 const STATUS_BADGE_CACHE_SECONDS = 60;
+const STATUS_JSON_CACHE_SECONDS = 30;
 const AVATAR_CACHE_SECONDS = 86_400;
 const AVATAR_MISS_CACHE_SECONDS = 300;
 const UNAUTHORIZED_MESSAGE = "Sign in with Discord.";
 const FORBIDDEN_MESSAGE = "Only players linked to Medovník can see who is online.";
+
+async function loadPublicStatus(env: Env, fetchImpl: typeof fetch): Promise<ServerStatus> {
+  const cfg = publicConfigFromEnv(env);
+  if (cfg.serverAddress === null) return OFFLINE_STATUS;
+  try {
+    return await fetchServerStatus(cfg.serverAddress, cfg.serverPort, fetchImpl);
+  } catch {
+    return OFFLINE_STATUS;
+  }
+}
 
 function avatarNotFound(): Response {
   return new Response(null, {
@@ -40,16 +51,7 @@ export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps
     }
 
     const rows = await listPlayers(c.env.DB);
-
-    let status = OFFLINE_STATUS;
-    if (cfg.mcServerAddress !== null) {
-      try {
-        status = await fetchServerStatus(cfg.mcServerAddress, cfg.mcServerPort, deps.fetch);
-      } catch {
-        status = OFFLINE_STATUS;
-      }
-    }
-
+    const status = await loadPublicStatus(c.env, deps.fetch);
     const onlineNames = new Set(status.sampleNames);
     return c.json({
       players: rows.map((row) => ({
@@ -65,17 +67,29 @@ export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps
     });
   });
 
-  app.get("/api/status.svg", async (c) => {
-    const cfg = readConfig(c.env);
-    let status = OFFLINE_STATUS;
-    if (cfg.mcServerAddress !== null) {
-      try {
-        status = await fetchServerStatus(cfg.mcServerAddress, cfg.mcServerPort, deps.fetch);
-      } catch {
-        status = OFFLINE_STATUS;
-      }
-    }
+  app.get("/api/status", async (c) => {
+    const status = await loadPublicStatus(c.env, deps.fetch);
+    return new Response(
+      JSON.stringify({
+        online: status.online,
+        playersOnline: status.playersOnline,
+        playersMax: status.playersMax,
+        version: status.version,
+      }),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": `public, max-age=${STATUS_JSON_CACHE_SECONDS}`,
+          "X-Content-Type-Options": "nosniff",
+          "Access-Control-Allow-Origin": "*",
+        },
+      },
+    );
+  });
 
+  app.get("/api/status.svg", async (c) => {
+    const status = await loadPublicStatus(c.env, deps.fetch);
     return new Response(renderStatusBadge(status), {
       status: 200,
       headers: {

@@ -1,0 +1,95 @@
+/* Page-specific styles for /status. Shared tokens, nav, buttons, fonts, h2, drip and footer live in base.css/home.css. */
+.eyebrow{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px;font-family:var(--font-display);font-weight:600;font-size:.88rem;line-height:1;letter-spacing:.13em;text-transform:uppercase;color:var(--honey-300)}
+.eyebrow::before{content:"";width:8px;height:8px;background:var(--honey-400);flex:none}
+
+/* ---------- hero + live panel ---------- */
+.status-hero{position:relative;overflow:hidden;background:var(--dough-950)}
+.status-hero__bg{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(50% 62% at 78% 42%, rgba(232,154,46,.20) 0%, rgba(232,154,46,.07) 44%, transparent 72%),
+  radial-gradient(34% 46% at 6% 6%, rgba(201,59,71,.10) 0%, transparent 70%),
+  linear-gradient(180deg, #21110b 0%, var(--dough-950) 72%);}
+.status-hero__bg::before{content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(45deg, rgba(255,246,230,.028) 25%, transparent 25%, transparent 75%, rgba(255,246,230,.028) 75%),
+    linear-gradient(45deg, rgba(255,246,230,.028) 25%, transparent 25%, transparent 75%, rgba(255,246,230,.028) 75%);
+  background-size:8px 8px;background-position:0 0,4px 4px;
+  -webkit-mask-image:radial-gradient(70% 90% at 78% 46%, #000 0%, transparent 82%);
+  mask-image:radial-gradient(70% 90% at 78% 46%, #000 0%, transparent 82%);}
+.status-hero__inner{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:46px;padding-top:38px;padding-bottom:68px}
+.status-hero__title{margin:0 0 24px;font-family:var(--font-display);font-weight:700;font-size:clamp(3.2rem, 6.3vw, 5.5rem);line-height:.94;letter-spacing:-.025em;color:var(--icing-50);text-shadow:5px 5px 0 #5e2f15;text-wrap:balance}
+.status-hero__title span{display:block;color:var(--honey-300)}
+.status-hero__lead{margin:0 0 30px;max-width:48ch;color:var(--icing-200);font-size:1.14rem;line-height:1.62;font-weight:450;text-wrap:pretty}
+.status-hero__actions{display:flex;align-items:center;flex-wrap:wrap;gap:18px 26px;margin-bottom:24px}
+.status-updated{display:flex;align-items:center;gap:9px;margin:0;color:var(--icing-300);font-size:.88rem;font-weight:500}
+.status-updated__dot{width:8px;height:8px;flex:none;background:var(--icing-300)}
+.status-updated__dot[data-state="online"]{background:var(--mint-400);box-shadow:0 0 0 3px rgba(143,211,176,.16)}
+.status-updated__dot[data-state="offline"]{background:var(--poppy-300)}
+.status-updated__dot[data-state="error"]{background:var(--honey-300)}
+
+.status-panel{position:relative;padding:24px;background:#24120c;border:3px solid var(--honey-500);box-shadow:10px 10px 0 rgba(8,4,2,.6)}
+.status-panel::before,.status-panel::after{content:"";position:absolute;width:12px;height:12px;background:var(--honey-500)}
+.status-panel::before{left:-3px;top:-3px}
+.status-panel::after{right:-3px;bottom:-3px}
+.status-panel__top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.status-panel__brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:1.04rem;line-height:1;color:var(--icing-100)}
+.status-panel__brand img{width:30px;height:auto}
+.status-panel__tag{display:inline-flex;align-items:center;flex:none;padding:5px 8px;background:rgba(255,246,230,.05);border:2px solid rgba(255,246,230,.22);font-family:var(--font-display);font-weight:600;font-size:.84rem;line-height:1;color:var(--icing-200)}
+.status-panel[data-state="online"] .status-panel__tag{color:var(--mint-400);border-color:rgba(143,211,176,.48)}
+.status-panel[data-state="offline"] .status-panel__tag{color:var(--poppy-300);border-color:rgba(240,138,144,.38)}
+.status-panel[data-state="error"] .status-panel__tag{color:var(--honey-300);border-color:rgba(255,200,92,.38)}
+.status-panel__main{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;padding:16px;background:rgba(255,246,230,.045);border:2px dashed rgba(255,246,230,.16)}
+.status-panel__pulse{width:14px;height:14px;flex:none;margin-top:4px;background:var(--icing-300)}
+.status-panel[data-state="online"] .status-panel__pulse{background:var(--mint-400);box-shadow:0 0 0 4px rgba(143,211,176,.16)}
+.status-panel[data-state="offline"] .status-panel__pulse{background:var(--poppy-300)}
+.status-panel[data-state="error"] .status-panel__pulse{background:var(--honey-300)}
+.status-panel__headline{margin:0;font-family:var(--font-display);font-weight:700;font-size:1.55rem;line-height:1.05;color:var(--icing-50);text-wrap:balance}
+.status-panel__sub{margin:7px 0 0;color:var(--icing-300);font-size:.92rem;line-height:1.45}
+.status-panel__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;border-top:2px dashed rgba(255,246,230,.16);border-bottom:2px dashed rgba(255,246,230,.16)}
+.status-panel__facts div{padding:12px 12px 11px;min-width:0}
+.status-panel__facts div:first-child{padding-left:0}
+.status-panel__facts div + div{border-left:2px dashed rgba(255,246,230,.16)}
+.status-panel__facts div:nth-child(3){grid-column:1 / -1;padding-left:0;border-left:0;border-top:2px dashed rgba(255,246,230,.14)}
+.status-panel__facts dt{margin:0 0 5px;font-size:.68rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--icing-300)}
+.status-panel__facts dd{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.04rem;line-height:1.16;color:var(--icing-50);overflow-wrap:anywhere}
+
+/* ---------- badge embed ---------- */
+.status-embed{background:var(--icing-50);color:var(--dough-950);padding:66px 0 80px}
+.status-embed__grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:46px;align-items:start}
+.status-embed .eyebrow{color:#8f4a1d}
+.status-embed .eyebrow::before{background:var(--honey-500)}
+.status-embed__copy p:not(.eyebrow){margin:16px 0 0;max-width:37ch;color:#5a3320;font-size:1.02rem;line-height:1.62}
+.badge-preview-card{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;padding:18px;background:#fffbf3;border:3px solid var(--dough-900);box-shadow:7px 7px 0 var(--honey-500)}
+.badge-preview-card img{display:block;width:min(100%,340px);height:auto;image-rendering:pixelated}
+.badge-preview-url{font-family:ui-monospace,monospace;font-size:.8rem;color:#6a3418;overflow-wrap:anywhere}
+.badge-snippet{background:#fffbf3;border:2px solid var(--dough-900)}
+.badge-snippet + .badge-snippet{margin-top:12px}
+.badge-snippet__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 14px;border-bottom:2px dashed #c9a273;font-size:.76rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#6a3418}
+.badge-copy{min-height:36px;padding:7px 11px;background:var(--honey-300);border:2px solid var(--dough-900);box-shadow:2px 2px 0 var(--dough-900);font-family:var(--font-display);font-weight:600;font-size:.88rem;line-height:1;color:var(--ink);cursor:pointer}
+.badge-copy:hover{background:var(--honey-400)}
+.badge-copy:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--dough-900)}
+.badge-snippet code{display:block;padding:12px 14px;font-family:ui-monospace,monospace;font-size:.82rem;line-height:1.55;color:#3c2015;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+
+@media (max-width: 980px){
+  .status-hero__inner{grid-template-columns:1fr;gap:32px;padding-top:26px;padding-bottom:50px}
+  .status-hero__copy{max-width:680px}
+  .status-embed__grid{grid-template-columns:1fr;gap:28px}
+  .status-embed__copy p:not(.eyebrow){max-width:52ch}
+}
+@media (max-width: 760px){
+  .status-hero__title{font-size:clamp(2.9rem, 13vw, 4.2rem);margin-bottom:20px;text-shadow:4px 4px 0 #5e2f15}
+  .status-hero__lead{font-size:1.04rem;margin-bottom:26px}
+  .status-panel{padding:18px;box-shadow:7px 7px 0 rgba(8,4,2,.6)}
+  .status-panel__main{padding:14px}
+  .status-panel__headline{font-size:1.38rem}
+  .status-panel__facts{grid-template-columns:1fr}
+  .status-panel__facts div,
+  .status-panel__facts div:nth-child(3){grid-column:auto;padding:10px 0}
+  .status-panel__facts div + div{border-left:0;border-top:2px dashed rgba(255,246,230,.14)}
+  .status-embed{padding:48px 0 60px}
+  .badge-preview-card{padding:14px}
+  .badge-snippet__head{padding:8px 10px 8px 12px}
+  .badge-snippet code{font-size:.78rem;padding:11px 12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
