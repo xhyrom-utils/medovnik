@@ -159,8 +159,12 @@
 .server-pill[data-state="error"]{border-color:rgba(255,200,92,.35);color:var(--honey-300)}
 .server-pill[data-state="error"] .server-pill__dot{background:var(--honey-300)}
 .roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none;margin:0;padding:0;border-top:2px dashed rgba(255,246,230,.2)}
-.roster__player{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:2px dashed rgba(255,246,230,.16);min-width:0}
+.roster__item{border-bottom:2px dashed rgba(255,246,230,.16);min-width:0}
+.roster__player{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:14px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.roster__player:hover .roster__name{color:var(--honey-300)}
+.roster__player:hover .roster__arrow{color:var(--honey-300);transform:translateX(3px)}
 .roster__player .roster__avatar{width:40px;height:40px;border-width:2px;box-shadow:2px 2px 0 var(--ink);font-size:1.2rem;padding-top:0}
+.roster__arrow{margin-left:4px;flex:none;font-family:var(--font-display);font-size:1.35rem;line-height:1;color:var(--icing-300);transition:transform .12s steps(2,end),color .15s ease}
 .roster__name{min-width:0;font-family:var(--font-display);font-weight:600;font-size:1.28rem;line-height:1.1;color:var(--icing-50);overflow-wrap:anywhere}
 .roster__state{display:inline-flex;align-items:center;gap:7px;margin-left:auto;flex:none;font-size:.84rem;font-weight:650;line-height:1;color:var(--icing-300)}
 .roster__dot{width:8px;height:8px;background:#8a7561;flex:none}

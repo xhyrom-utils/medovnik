@@ -1,4 +1,5 @@
 import { api, copyText, toast } from "./common.js";
+import { renderRoster } from "./players.js";
 
 const REFRESH_MS = 30_000;
 const DEFAULT_ADDRESS = "mc.medovnik.xhyrom.dev";
@@ -92,6 +93,25 @@ async function loadStatus() {
   if (updated) updated.textContent = `Last checked at ${clockText()} · refreshes every 30s`;
 }
 
+async function loadVerifiedPlayers() {
+  const section = document.getElementById("players");
+  const list = document.getElementById("status-players-list");
+  if (!section || !list) return;
+
+  let data;
+  try {
+    data = await api("/api/players");
+  } catch {
+    // Signed-out or non-linked visitors do not see the roster.
+    return;
+  }
+  if (!data || !Array.isArray(data.players)) return;
+
+  renderRoster(list, data.players, { emptyText: "No players linked yet." });
+  list.setAttribute("aria-busy", "false");
+  section.hidden = false;
+}
+
 function setupAddressCopy() {
   const button = document.getElementById("copy-address");
   const label = document.getElementById("copy-address-label");
@@ -138,6 +158,7 @@ async function init() {
   setupAddressCopy();
   setupCopyButtons();
   await loadConfig();
+  loadVerifiedPlayers();
   await loadStatus();
   window.setInterval(loadStatus, REFRESH_MS);
 }

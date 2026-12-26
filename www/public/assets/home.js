@@ -1,4 +1,5 @@
-import { api, createPlayerHead } from "./common.js";
+import { api } from "./common.js";
+import { renderRoster } from "./players.js";
 
 async function syncCtas() {
   let me;
@@ -22,26 +23,6 @@ async function syncCtas() {
     nav.setAttribute("href", "/app");
     nav.textContent = "My profile";
   }
-}
-
-function el(tag, className = "", text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function playerRow(player) {
-  const row = el("li", `roster__player ${player.online ? "is-online" : "is-offline"}`);
-  const name = typeof player.mcName === "string" ? player.mcName : "";
-  row.appendChild(createPlayerHead(name, "roster__avatar"));
-  row.appendChild(el("span", "roster__name", name));
-  const state = el("span", "roster__state");
-  const dot = el("span", "roster__dot");
-  dot.setAttribute("aria-hidden", "true");
-  state.append(dot, document.createTextNode(player.online ? "Online" : "Offline"));
-  row.appendChild(state);
-  return row;
 }
 
 async function loadPlayers() {
@@ -72,12 +53,7 @@ async function loadPlayers() {
     pillText.textContent = "Server offline";
   }
 
-  list.replaceChildren();
-  if (players.length === 0) {
-    list.appendChild(el("li", "roster__empty", "No players linked yet."));
-  } else {
-    for (const player of players) list.appendChild(playerRow(player));
-  }
+  renderRoster(list, players, { emptyText: "No players linked yet." });
   list.setAttribute("aria-busy", "false");
 }
 

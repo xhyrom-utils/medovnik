@@ -7,7 +7,7 @@ import { fetchServerStatus, OFFLINE_STATUS, type ServerStatus } from "../serverS
 import { renderStatusBadge } from "../statusBadge";
 import { normalizeMcName } from "../validation";
 
-const MCHEADS_AVATAR_API = "https://mc-heads.net/avatar/";
+const MCHEADS_API = "https://mc-heads.net";
 const USER_AGENT = "medovnik-www/1.0 (+https://medovnik.xhyrom.dev)";
 const STATUS_BADGE_CACHE_SECONDS = 60;
 const STATUS_JSON_CACHE_SECONDS = 30;
@@ -33,9 +33,34 @@ function avatarNotFound(): Response {
   });
 }
 
+async function proxyMcHeadsImage(path: string, fetchImpl: typeof fetch): Promise<Response> {
+  try {
+    const upstream = await fetchImpl(`${MCHEADS_API}${path}`, {
+      headers: { Accept: "image/png,image/*;q=0.8", "User-Agent": USER_AGENT },
+      cf: { cacheEverything: true, cacheTtl: AVATAR_CACHE_SECONDS },
+    });
+    const contentType = (upstream.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    if (!upstream.ok || !contentType.startsWith("image/")) return avatarNotFound();
+
+    const image = await upstream.arrayBuffer();
+    if (image.byteLength === 0) return avatarNotFound();
+
+    return new Response(image, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": `public, max-age=${AVATAR_CACHE_SECONDS}, immutable`,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch {
+    return avatarNotFound();
+  }
+}
+
 /**
- * Player roster and online state, limited to signed-in players who are linked to a Minecraft
- * username on the list (or admins). No IPs, Discord IDs, or timestamps leave this endpoint.
+ * Player roster, online state and safe profile details for signed-in players who are linked to
+ * a Minecraft username on the list (or admins). No IPs or Discord IDs leave this endpoint.
  */
 export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps): void {
   app.get("/api/players", async (c) => {
@@ -57,6 +82,9 @@ export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps
       players: rows.map((row) => ({
         mcName: row.mc_name,
         online: status.online && onlineNames.has(row.mc_name.toLowerCase()),
+        discordUsername: row.discord_username,
+        discordDisplayName: row.discord_display_name,
+        linkedAt: row.created_at,
       })),
       status: {
         online: status.online,
@@ -104,28 +132,12 @@ export function registerPublicRoutes(app: Hono<{ Bindings: Env }>, deps: AppDeps
   app.get("/api/avatar/:mcName", async (c) => {
     const mcName = normalizeMcName(c.req.param("mcName"));
     if (mcName === null) return avatarNotFound();
+    return await proxyMcHeadsImage(`/avatar/${encodeURIComponent(mcName)}/64`, deps.fetch);
+  });
 
-    try {
-      const avatarRes = await deps.fetch(`${MCHEADS_AVATAR_API}${encodeURIComponent(mcName)}/64`, {
-        headers: { Accept: "image/png,image/*;q=0.8", "User-Agent": USER_AGENT },
-        cf: { cacheEverything: true, cacheTtl: AVATAR_CACHE_SECONDS },
-      });
-      const contentType = (avatarRes.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-      if (!avatarRes.ok || !contentType.startsWith("image/")) return avatarNotFound();
-
-      const image = await avatarRes.arrayBuffer();
-      if (image.byteLength === 0) return avatarNotFound();
-
-      return new Response(image, {
-        status: 200,
-        headers: {
-          "Content-Type": contentType,
-          "Cache-Control": `public, max-age=${AVATAR_CACHE_SECONDS}, immutable`,
-          "X-Content-Type-Options": "nosniff",
-        },
-      });
-    } catch {
-      return avatarNotFound();
-    }
+  app.get("/api/player-render/:mcName", async (c) => {
+    const mcName = normalizeMcName(c.req.param("mcName"));
+    if (mcName === null) return avatarNotFound();
+    return await proxyMcHeadsImage(`/body/${encodeURIComponent(mcName)}/right`, deps.fetch);
   });
 }

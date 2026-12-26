@@ -40,10 +40,21 @@ async function seedPlayers() {
   await createPlayer(env.DB, { mcName: "Steve", discordId: FRIEND_ID, ipv4: "192.168.1.10", now: SEED_NOW });
   await createPlayer(env.DB, { mcName: "Creeper", discordId: OTHER_ID, ipv4: "192.168.1.42", now: SEED_NOW });
   await createPlayer(env.DB, { mcName: "Zombie", discordId: ZOMBIE_ID, ipv4: "10.0.0.23", now: SEED_NOW });
+  await env.DB.prepare("UPDATE players SET discord_username = ?, discord_display_name = ? WHERE mc_name = ?")
+    .bind("steve", "Steve", "Steve")
+    .run();
+}
+
+interface PlayerBody {
+  mcName: string;
+  online: boolean;
+  discordUsername: string | null;
+  discordDisplayName: string | null;
+  linkedAt: string;
 }
 
 interface PlayersBody {
-  players: Array<{ mcName: string; online: boolean }>;
+  players: PlayerBody[];
   status: { online: boolean; playersOnline: number; playersMax: number; version: string | null };
 }
 
@@ -104,16 +115,36 @@ describe("GET /api/players", () => {
     const body = (await res.json()) as PlayersBody;
     expect(body).toEqual({
       players: [
-        { mcName: "Creeper", online: true },
-        { mcName: "Steve", online: true },
-        { mcName: "Zombie", online: false },
+        {
+          mcName: "Creeper",
+          online: true,
+          discordUsername: null,
+          discordDisplayName: null,
+          linkedAt: SEED_NOW,
+        },
+        {
+          mcName: "Steve",
+          online: true,
+          discordUsername: "steve",
+          discordDisplayName: "Steve",
+          linkedAt: SEED_NOW,
+        },
+        {
+          mcName: "Zombie",
+          online: false,
+          discordUsername: null,
+          discordDisplayName: null,
+          linkedAt: SEED_NOW,
+        },
       ],
       status: { online: true, playersOnline: 2, playersMax: 20, version: "Fabric 1.21.1" },
     });
     const raw = JSON.stringify(body);
     expect(raw).not.toContain("192.168.");
     expect(raw).not.toContain(FRIEND_ID);
-    expect(raw).not.toContain("discord");
+    expect(raw).not.toContain(OTHER_ID);
+    expect(raw).not.toContain("discordId");
+    expect(raw).not.toContain("ipv4");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(STATUS_URL);
   });
@@ -134,9 +165,27 @@ describe("GET /api/players", () => {
     const body = (await (await getPlayers(app)).json()) as PlayersBody;
 
     expect(body.players).toEqual([
-      { mcName: "Creeper", online: false },
-      { mcName: "Steve", online: true },
-      { mcName: "Zombie", online: true },
+      {
+        mcName: "Creeper",
+        online: false,
+        discordUsername: null,
+        discordDisplayName: null,
+        linkedAt: SEED_NOW,
+      },
+      {
+        mcName: "Steve",
+        online: true,
+        discordUsername: "steve",
+        discordDisplayName: "Steve",
+        linkedAt: SEED_NOW,
+      },
+      {
+        mcName: "Zombie",
+        online: true,
+        discordUsername: null,
+        discordDisplayName: null,
+        linkedAt: SEED_NOW,
+      },
     ]);
   });
 
@@ -204,9 +253,27 @@ describe("GET /api/players", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(body.status.online).toBe(false);
     expect(body.players).toEqual([
-      { mcName: "Creeper", online: false },
-      { mcName: "Steve", online: false },
-      { mcName: "Zombie", online: false },
+      {
+        mcName: "Creeper",
+        online: false,
+        discordUsername: null,
+        discordDisplayName: null,
+        linkedAt: SEED_NOW,
+      },
+      {
+        mcName: "Steve",
+        online: false,
+        discordUsername: "steve",
+        discordDisplayName: "Steve",
+        linkedAt: SEED_NOW,
+      },
+      {
+        mcName: "Zombie",
+        online: false,
+        discordUsername: null,
+        discordDisplayName: null,
+        linkedAt: SEED_NOW,
+      },
     ]);
   });
 
@@ -231,7 +298,13 @@ describe("GET /api/status.svg", () => {
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     const svg = await res.text();
     expect(svg).toContain("<svg");
-    expect(svg).toContain("MEDOVNÍK");
+    expect(svg).toContain("Medovník");
+    expect(svg).toContain("smp");
+    expect(svg).toContain("chill");
+    expect(svg).toContain("#F3DBA2");
+    expect(svg).toContain("#D79C3E");
+    expect(svg).toContain("#E5BB6E");
+    expect(svg).toContain("#8A8A8A");
     expect(svg).toContain("ONLINE");
     expect(svg).toContain("2 / 20");
     expect(svg).not.toContain("Steve");
@@ -283,8 +356,10 @@ describe("GET /api/status.svg", () => {
 
     expect(res.status).toBe(200);
     const svg = await res.text();
-    expect(svg).toContain("ONLINE · 9999 / 9999");
-    expect(svg).not.toContain("e+");
+    expect(svg).toContain("ONLINE");
+    expect(svg).toContain("9999 / 9999");
+    expect(svg).not.toContain("1e+21");
+    expect(svg).not.toContain("2147483647");
   });
 
   it("renders 0 / 0 when player counts are missing from the status payload", async () => {
@@ -298,7 +373,8 @@ describe("GET /api/status.svg", () => {
 
     expect(res.status).toBe(200);
     const svg = await res.text();
-    expect(svg).toContain("ONLINE · 0 / 0");
+    expect(svg).toContain("ONLINE");
+    expect(svg).toContain("0 / 0");
     expect(svg).not.toContain("NaN");
     expect(svg).toContain("</svg>");
   });
@@ -329,7 +405,9 @@ describe("GET /api/status.svg", () => {
     const res = await app.request(`${BASE}/api/status.svg`, {}, noAuth);
 
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("ONLINE · 2 / 20");
+    const svg = await res.text();
+    expect(svg).toContain("ONLINE");
+    expect(svg).toContain("2 / 20");
   });
 });
 
@@ -407,6 +485,48 @@ describe("GET /api/status", () => {
 
     expect(res.status).toBe(200);
     expect(((await res.json()) as StatusBody).online).toBe(true);
+  });
+});
+
+describe("GET /api/player-render/:mcName", () => {
+  const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const RENDER_URL = "https://mc-heads.net/body/Notch/right";
+
+  it("proxies the 3D body render from mc-heads with long cache headers", async () => {
+    const fetchMock = upstreamFetch((url) =>
+      url === RENDER_URL
+        ? new Response(PNG_BYTES, { status: 200, headers: { "Content-Type": "image/png" } })
+        : undefined,
+    );
+    const app = makeApp({ fetch: fetchMock });
+
+    const res = await app.request(`${BASE}/api/player-render/Notch`, {}, env);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/png");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400, immutable");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG_BYTES);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestUrl(fetchMock.mock.calls[0]![0])).toBe(RENDER_URL);
+  });
+
+  it("returns 404 for invalid usernames or failed renders", async () => {
+    const fetchMock = upstreamFetch(() => undefined);
+    const app = makeApp({ fetch: fetchMock });
+    expect((await app.request(`${BASE}/api/player-render/bad-name`, {}, env)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const failing = makeApp({
+      fetch: upstreamFetch((url) =>
+        url.startsWith("https://mc-heads.net/")
+          ? new Response("rate limited", { status: 200, headers: { "Content-Type": "text/html" } })
+          : undefined,
+      ),
+    });
+    const res = await failing.request(`${BASE}/api/player-render/Notch`, {}, env);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
   });
 });
 

@@ -38,6 +38,7 @@ export function createApp(deps: Partial<AppDeps> = {}): Hono<{ Bindings: Env }> 
     // Player head images and the public server status endpoints set their own cache headers.
     if (
       c.req.path.startsWith("/api/avatar/") ||
+      c.req.path.startsWith("/api/player-render/") ||
       c.req.path === "/api/status" ||
       c.req.path === "/api/status.svg"
     )
