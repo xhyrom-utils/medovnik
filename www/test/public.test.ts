@@ -270,6 +270,23 @@ describe("GET /api/status.svg", () => {
     expect(await malformed.text()).toContain("OFFLINE");
   });
 
+  it("clamps huge player counts to fit the badge", async () => {
+    const app = makeApp({
+      fetch: upstreamFetch((url) =>
+        url === STATUS_URL
+          ? jsonResponse(onlineStatus({ players: { online: 1e21, max: 2147483647, list: [] } }))
+          : undefined,
+      ),
+    });
+
+    const res = await app.request(`${BASE}/api/status.svg`, {}, env);
+
+    expect(res.status).toBe(200);
+    const svg = await res.text();
+    expect(svg).toContain("ONLINE · 9999 / 9999");
+    expect(svg).not.toContain("e+");
+  });
+
   it("renders 0 / 0 when player counts are missing from the status payload", async () => {
     const app = makeApp({
       fetch: upstreamFetch((url) =>

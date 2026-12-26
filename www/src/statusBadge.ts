@@ -37,8 +37,11 @@ const HEART_PIXELS = [
   '<rect x="5" y="9" width="1" height="1" fill="#2d140c"/>',
 ].join("");
 
+const MAX_BADGE_COUNT = 9999;
+
 function badgeCount(value: number): string {
-  return Number.isFinite(value) && value > 0 ? String(Math.floor(value)) : "0";
+  if (!Number.isFinite(value) || value <= 0) return "0";
+  return String(Math.min(Math.floor(value), MAX_BADGE_COUNT));
 }
 
 function escapeXml(value: string): string {
