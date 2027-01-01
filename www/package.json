@@ -19,7 +19,7 @@
     "dev:session": "bun scripts/dev-session.mjs"
   },
   "dependencies": {
-    "hono": "^5.0.5"
+    "hono": "^5.0.6"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
